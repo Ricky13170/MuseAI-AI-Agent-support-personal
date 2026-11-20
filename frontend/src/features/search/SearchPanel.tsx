@@ -1,12 +1,340 @@
-import { useState } from 'react'
-import { Icon } from '../../components/Icon'
-import { searchCatalog } from '../../lib/api'
 
-export function Discover({query}:{query:string}){
- const [value,setValue]=useState(query)
- const [submitted,setSubmitted]=useState('')
- const [busy,setBusy]=useState(false)
- const [error,setError]=useState('')
- async function search(q:string){const s=q.trim();if(!s){setError('Enter a song, artist, or keyword first.');return};setValue(s);setSubmitted(s);setError('');setBusy(true);try{await searchCatalog(s);setError('Catalog response received; track result rendering is planned for F001.')}catch(e){setError(e instanceof Error?e.message:'Music provider unavailable.')}finally{setBusy(false)}}
- return <div className="discover"><div className="page-head"><div className="eyebrow accent">YOUR NEXT DISCOVERY</div><h1>Find your <span>next favorite.</span></h1><p>Search by song, artist, or whatever you're in the mood for.</p></div><form className="discover-form" onSubmit={e=>{e.preventDefault();void search(value)}}><Icon name="search" size={24}/><input autoFocus aria-label="Search tracks and artists" placeholder="What do you want to listen to?" value={value} onChange={e=>{setValue(e.target.value);setError('')}}/><button className="btn primary" type="submit" disabled={busy}>{busy?'Searching':'Search'}<Icon name="arrow-right" size={16}/></button></form>{error&&<div className="notice" role="alert"><Icon name="info" size={20}/><div><strong>Music catalog is not connected</strong><p>{error}</p><small>Implement GET /api/music/search in the Python backend to enable verified results.</small></div><button className="icon-btn" onClick={()=>setError('')} aria-label="Dismiss"><Icon name="x" size={16}/></button></div>}<div className="content-section"><div className="section-heading"><div><div className="eyebrow">NOT SURE WHERE TO START?</div><h2>Start with an idea</h2></div></div><div className="search-chips">{['Lo-fi beats','Vietnamese indie','Jazz for work','Acoustic evenings'].map(q=><button key={q} onClick={()=>void search(q)}><Icon name="search" size={16}/>{q}<Icon name="arrow-up-right" size={16}/></button>)}</div></div><div className="discover-empty"><span className="disc-art"><Icon name="disc" size={68}/><i>♪</i></span><h3>{submitted?'No tracks to display yet':'A whole world of music awaits.'}</h3><p>{submitted?'The catalog endpoint is not implemented, so there are no verified tracks to show.':'Your search results will appear here when a licensed music catalog is connected. No tracks are fabricated for the preview.'}</p><span className="tiny-caption"><Icon name="info" size={14}/> REAL MUSIC DATA ONLY</span></div></div>
+import { useEffect, useRef, useState } from 'react'
+import { Icon } from '../../components/Icon'
+import { searchCatalog, type Track } from '../../lib/api'
+
+// Các trạng thái của Search
+type SearchStatus =
+    | 'idle'
+    | 'loading'
+    | 'success'
+    | 'empty'
+    | 'error'
+
+// Chuyển thời lượng giây thành mm:ss
+function formatDuration(seconds: number | null): string {
+    if (seconds === null) return '—'
+
+    const minutes = Math.floor(seconds / 60)
+    const remainder = String(seconds % 60).padStart(2, '0')
+
+    return `${minutes}:${remainder}`
+}
+
+export function Discover({ query }: { query: string }) {
+    // Từ khóa đang nhập
+    const [value, setValue] = useState(query)
+
+    // Từ khóa đã thực hiện Search
+    const [searched, setSearched] = useState('')
+
+    // Danh sách bài hát thật từ Backend
+    const [tracks, setTracks] = useState<Track[]>([])
+
+    // Trạng thái Search
+    const [status, setStatus] = useState<SearchStatus>('idle')
+
+    // Thông báo lỗi
+    const [error, setError] = useState('')
+
+    // Quản lý request đang chạy
+    const request = useRef<AbortController | null>(null)
+
+    // Hủy request khi component bị unmount
+    useEffect(() => {
+        return () => request.current?.abort()
+    }, [])
+
+    // Khi người dùng thay đổi từ khóa
+    function edit(text: string) {
+        request.current?.abort()
+
+        setValue(text)
+        setTracks([])
+        setError('')
+        setStatus('idle')
+    }
+
+    // Hàm tìm kiếm chính
+    async function search(input: string) {
+        const term = input.trim()
+
+        // Hủy request cũ nếu có
+        request.current?.abort()
+
+        // US-001 AC2: Không tìm kiếm query rỗng
+        if (!term) {
+            setTracks([])
+            setSearched('')
+            setError('Please enter a song, artist, or keyword.')
+            setStatus('error')
+            return
+        }
+
+        const controller = new AbortController()
+        request.current = controller
+
+        setValue(term)
+        setSearched(term)
+        setTracks([])
+        setError('')
+        setStatus('loading')
+
+        try {
+            // Gọi API Client để lấy Track[]
+            const results = await searchCatalog(
+                term,
+                controller.signal
+            )
+
+            // Bỏ qua kết quả của request đã hủy
+            if (controller.signal.aborted) return
+
+            setTracks(results)
+
+            // US-001 AC1 và AC3
+            setStatus(results.length > 0 ? 'success' : 'empty')
+
+        } catch (cause) {
+            if (controller.signal.aborted) return
+
+            setError(
+                cause instanceof Error
+                    ? cause.message
+                    : 'Music provider unavailable.'
+            )
+
+            setStatus('error')
+
+        } finally {
+            if (request.current === controller) {
+                request.current = null
+            }
+        }
+    }
+
+    return (
+        <div className="discover">
+
+            {/* PAGE HEADING */}
+            <div className="page-head">
+                <div className="eyebrow accent">
+                    YOUR NEXT DISCOVERY
+                </div>
+
+                <h1>
+                    Find your <span>next favorite.</span>
+                </h1>
+
+                <p>
+                    Search by song, artist, or keyword.
+                </p>
+            </div>
+
+            {/* SEARCH BAR */}
+            <form
+                className="discover-form"
+                onSubmit={(event) => {
+                    event.preventDefault()
+                    void search(value)
+                }}
+            >
+                <Icon name="search" size={24} />
+
+                <input
+                    autoFocus
+                    aria-label="Search tracks and artists"
+                    placeholder="What do you want to listen to?"
+                    value={value}
+                    onChange={(event) => edit(event.target.value)}
+                />
+
+                <button
+                    className="btn primary"
+                    type="submit"
+                    disabled={status === 'loading'}
+                >
+                    {status === 'loading' ? 'Searching...' : 'Search'}
+                    <Icon name="arrow-right" size={16} />
+                </button>
+            </form>
+
+            {/* ERROR STATE */}
+            {status === 'error' && (
+                <div className="notice" role="alert">
+                    <Icon name="info" size={20} />
+
+                    <div>
+                        <strong>Unable to search</strong>
+                        <p>{error}</p>
+                    </div>
+
+                    <button
+                        className="icon-btn"
+                        aria-label="Dismiss error"
+                        onClick={() => {
+                            setError('')
+                            setStatus('idle')
+                        }}
+                    >
+                        <Icon name="x" size={16} />
+                    </button>
+                </div>
+            )}
+
+            {/* LOADING STATE */}
+            {status === 'loading' && (
+                <div
+                    className="discover-empty"
+                    role="status"
+                    aria-live="polite"
+                >
+                    <Icon name="disc" size={42} />
+                    <h3>Searching music...</h3>
+                    <p>Looking for real tracks from YouTube.</p>
+                </div>
+            )}
+
+            {/* EMPTY STATE */}
+            {status === 'empty' && (
+                <div className="discover-empty" role="status">
+                    <Icon name="search" size={40} />
+
+                    <h3>No tracks found</h3>
+
+                    <p>
+                        No matching tracks for "{searched}".
+                        Try another keyword.
+                    </p>
+                </div>
+            )}
+
+            {/* SUCCESS: SEARCH RESULTS */}
+            {status === 'success' && (
+                <section
+                    className="discover-results"
+                    aria-label="Search results"
+                >
+                    <div className="section-heading">
+                        <div>
+                            <div className="eyebrow">
+                                SEARCH RESULTS
+                            </div>
+
+                            <h2>Results for "{searched}"</h2>
+                        </div>
+
+                        <span className="search-count">
+                            {tracks.length} tracks
+                        </span>
+                    </div>
+
+                    <div className="search-result-list">
+                        {tracks.map((track) => (
+                            <div
+                                className="search-result"
+                                key={
+                                    `${track.ref.provider}:${track.ref.track_id}`
+                                }
+                            >
+                                {/* Thumbnail */}
+                                {track.thumbnail_url ? (
+                                    <img
+                                        src={track.thumbnail_url}
+                                        alt=""
+                                        loading="lazy"
+                                    />
+                                ) : (
+                                    <span className="search-result-placeholder">
+                                        <Icon name="disc" size={26} />
+                                    </span>
+                                )}
+
+                                {/* Track metadata */}
+                                <div className="search-result-info">
+                                    <strong title={track.title}>
+                                        {track.title}
+                                    </strong>
+
+                                    <small>
+                                        {track.artists.join(', ') || 'Unknown channel'}
+                                        {' · '}
+                                        {track.ref.provider}
+                                    </small>
+                                </div>
+
+                                {/* Duration */}
+                                <span className="search-result-duration">
+                                    {formatDuration(track.duration_seconds)}
+                                </span>
+
+                                {/* Original provider URL */}
+                                {track.source_url && (
+                                    <a
+                                        className="search-result-source"
+                                        href={track.source_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Open source
+                                        <Icon name="arrow-up-right" size={16} />
+                                    </a>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {/* INITIAL STATE */}
+            {status === 'idle' && (
+                <>
+                    <div className="content-section">
+                        <div className="section-heading">
+                            <div>
+                                <div className="eyebrow">
+                                    NOT SURE WHERE TO START?
+                                </div>
+
+                                <h2>Start with an idea</h2>
+                            </div>
+                        </div>
+
+                        <div className="search-chips">
+                            {[
+                                'Lo-fi beats',
+                                'Vietnamese indie',
+                                'Jazz for work',
+                                'Acoustic evenings'
+                            ].map((chip) => (
+                                <button
+                                    key={chip}
+                                    onClick={() => void search(chip)}
+                                >
+                                    <Icon name="search" size={16} />
+                                    {chip}
+                                    <Icon name="arrow-up-right" size={16} />
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="discover-empty">
+                        <span className="disc-art">
+                            <Icon name="disc" size={68} />
+                            <i>♪</i>
+                        </span>
+
+                        <h3>A whole world of music awaits.</h3>
+
+                        <p>
+                            Type a song, artist, or keyword
+                            and press Search.
+                        </p>
+                    </div>
+                </>
+            )}
+
+        </div>
+    )
 }

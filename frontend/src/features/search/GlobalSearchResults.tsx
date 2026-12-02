@@ -1,4 +1,4 @@
-
+import { TrackDetails } from './TrackDetails'
 import { useEffect, useState } from 'react'
 import { searchCatalog, type Track } from '../../lib/api'
 
@@ -16,6 +16,7 @@ export function GlobalSearchResults({ query }: { query: string }) {
     const [status, setStatus] = useState<SearchStatus>('loading')
     const [tracks, setTracks] = useState<Track[]>([])
     const [error, setError] = useState('')
+    const [selectedTrack, setSelectedTrack] = useState<Track | null>(null)
 
     useEffect(() => {
         const controller = new AbortController()
@@ -25,6 +26,7 @@ export function GlobalSearchResults({ query }: { query: string }) {
         setStatus('loading')
         setTracks([])
         setError('')
+        setSelectedTrack(null)
 
         // Automatically call the existing Music Search API.
         searchCatalog(query, controller.signal)
@@ -146,7 +148,22 @@ export function GlobalSearchResults({ query }: { query: string }) {
                                     flex: 1,
                                 }}
                             >
-                                <strong>{track.title}</strong>
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedTrack(track)}
+                                    style={{
+                                        background: 'none',
+                                        border: 'none',
+                                        padding: 0,
+                                        color: 'inherit',
+                                        font: 'inherit',
+                                        fontWeight: 700,
+                                        cursor: 'pointer',
+                                        textAlign: 'left',
+                                    }}
+                                >
+                                    {track.title}
+                                </button>
 
                                 <p
                                     style={{
@@ -185,6 +202,12 @@ export function GlobalSearchResults({ query }: { query: string }) {
                         </article>
                     ))}
                 </div>
+            )}
+            {selectedTrack && (
+                <TrackDetails
+                    track={selectedTrack}
+                    onClose={() => setSelectedTrack(null)}
+                />
             )}
         </section>
     )

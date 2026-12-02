@@ -1,4 +1,4 @@
-
+import { TrackDetails } from './TrackDetails'
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { searchCatalog, type Track } from '../../lib/api'
@@ -40,6 +40,8 @@ export function Discover({ query }: { query: string }) {
     // Quản lý request đang chạy
     const request = useRef<AbortController | null>(null)
 
+    const [selectedTrack, setSelectedTrack] = useState<Track | null>(null)
+
     // Hủy request khi component bị unmount
     useEffect(() => {
         return () => request.current?.abort()
@@ -47,6 +49,7 @@ export function Discover({ query }: { query: string }) {
 
     // Khi người dùng thay đổi từ khóa
     function edit(text: string) {
+        setSelectedTrack(null)
         request.current?.abort()
 
         setValue(text)
@@ -57,6 +60,7 @@ export function Discover({ query }: { query: string }) {
 
     // Hàm tìm kiếm chính
     async function search(input: string) {
+        setSelectedTrack(null)
         const term = input.trim()
 
         // Hủy request cũ nếu có
@@ -252,9 +256,23 @@ export function Discover({ query }: { query: string }) {
 
                                 {/* Track metadata */}
                                 <div className="search-result-info">
-                                    <strong title={track.title}>
+                                    <button
+                                        type="button"
+                                        title={track.title}
+                                        onClick={() => setSelectedTrack(track)}
+                                        style={{
+                                            background: 'none',
+                                            border: 'none',
+                                            padding: 0,
+                                            color: 'inherit',
+                                            font: 'inherit',
+                                            fontWeight: 700,
+                                            cursor: 'pointer',
+                                            textAlign: 'left',
+                                        }}
+                                    >
                                         {track.title}
-                                    </strong>
+                                    </button>
 
                                     <small>
                                         {track.artists.join(', ') || 'Unknown channel'}
@@ -334,7 +352,12 @@ export function Discover({ query }: { query: string }) {
                     </div>
                 </>
             )}
-
+            {selectedTrack && (
+                <TrackDetails
+                    track={selectedTrack}
+                    onClose={() => setSelectedTrack(null)}
+                />
+            )}
         </div>
     )
 }

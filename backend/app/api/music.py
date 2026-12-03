@@ -1,9 +1,23 @@
-"""F001: music discovery. No provider connected yet."""
-from fastapi import APIRouter, HTTPException, Query
+from typing import Annotated
+from fastapi import APIRouter, Depends
+from app.api.schemas.music_search import MusicSearchQueryParams
+from app.domain.search import FilteredSearchResult
+from app.domain.track import Track
+from app.services.search_filters import SearchFilterService
 
-router = APIRouter(prefix="/music", tags=["music"])
+router = APIRouter(prefix="/api/music", tags=["Music"])
 
-@router.get("/search")
-async def search_music(q: str = Query(min_length=1)) -> None:
-    # Future: CatalogService.search(query=q)
-    raise HTTPException(status_code=501, detail="Music search is not implemented yet")
+async def get_search_candidates(q: str) -> list[Track]:
+    raise NotImplementedError("Music catalog search integration is pending")
+
+@router.get("/search", response_model=FilteredSearchResult)
+
+async def search_music(
+        query: MusicSearchQueryParams,
+        tracks: Annotated[list[Track], Depends(get_search_candidates)]
+    ) -> FilteredSearchResult:
+    
+    return SearchFilterService().apply(
+        tracks=tracks,
+        filters=query.to_filters(),
+    )

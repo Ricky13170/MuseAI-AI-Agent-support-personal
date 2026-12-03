@@ -1,23 +1,91 @@
-from typing import Annotated
-from fastapi import APIRouter, Depends
-from app.api.schemas.music_search import MusicSearchQueryParams
-from app.domain.search import FilteredSearchResult
+
+"""F001 - US001: Music Search API using YouTube Music."""
+
+import logging
+
+import requests
+from fastapi import APIRouter, HTTPException, Query
+from ytmusicapi.exceptions import YTMusicError
+
 from app.domain.track import Track
-from app.services.search_filters import SearchFilterService
+from app.providers.youtube_music import YouTubeMusicProvider
+from app.services.catalog import CatalogService
 
-router = APIRouter(prefix="/api/music", tags=["Music"])
 
-async def get_search_candidates(q: str) -> list[Track]:
-    raise NotImplementedError("Music catalog search integration is pending")
+logger = logging.getLogger(__name__)
 
-@router.get("/search", response_model=FilteredSearchResult)
+router = APIRouter(
+    prefix="/music",
+    tags=["music"],
+)
 
+
+@router.get(
+    "/search",
+    response_model=list[Track],
+)
 async def search_music(
-        query: MusicSearchQueryParams,
-        tracks: Annotated[list[Track], Depends(get_search_candidates)]
-    ) -> FilteredSearchResult:
-    
-    return SearchFilterService().apply(
-        tracks=tracks,
-        filters=query.to_filters(),
-    )
+    q: str = Query(
+        min_length=1,
+        max_length=150,
+    ),
+):
+    # STEP 1: Validate search query
+    query = q.strip()
+
+    if not query:
+        raise HTTPException(
+            status_code=422,
+            detail="Enter a song, artist, or keyword first.",
+        )
+
+    # STEP 2: Initialize YouTube Music provider
+    provider = YouTubeMusicProvider()
+    catalog = CatalogService(provider)
+
+    # STEP 3: Execute search
+    try:
+        tracks = await catalog.search(query)
+        return tracks
+
+    # STEP 4: Handle provider timeout
+    except requests.exceptions.Timeout as error:
+        raise HTTPException(
+            status_code=504,
+            detail="Music provider timed out. Please try again.",
+        ) from error
+
+    # STEP 5: Handle HTTP errors
+    except requests.exceptions.HTTPError as error:
+        status = (
+            error.response.status_code
+            if error.response is not None
+            else None
+        )
+
+        if status in (403, 429):
+            raise HTTPException(
+                status_code=503,
+                detail="Music provider unavailable or rate-limited.",
+            ) from error
+
+        raise HTTPException(
+            status_code=502,
+            detail="Music provider returned an error.",
+        ) from error
+
+    # STEP 6: Handle network errors
+    except requests.exceptions.RequestException as error:
+        raise HTTPException(
+            status_code=502,
+            detail="Cannot connect to music provider.",
+        ) from error
+
+    # STEP 7: Handle ytmusicapi errors
+    except YTMusicError as error:
+        logger.warning("YouTube Music error: %s", error)
+
+        raise HTTPException(
+            status_code=502,
+            detail="Music provider returned an error.",
+        ) from error

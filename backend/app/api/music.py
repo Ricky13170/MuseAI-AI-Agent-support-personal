@@ -7,7 +7,7 @@ import requests
 from fastapi import APIRouter, HTTPException, Query
 from ytmusicapi.exceptions import YTMusicError
 
-from app.domain.track import Track
+from app.domain.track import Track, TrackRef
 from app.providers.youtube_music import YouTubeMusicProvider
 from app.services.catalog import CatalogService
 
@@ -85,6 +85,61 @@ async def search_music(
     except YTMusicError as error:
         logger.warning("YouTube Music error: %s", error)
 
+        raise HTTPException(
+            status_code=502,
+            detail="Music provider returned an error.",
+        ) from error
+# US004 - Resolve playback reference
+
+@router.get(
+    "/tracks/{track_id}/playback",
+    response_model=Track,
+)
+async def get_track_playback(track_id: str):
+
+    try:
+        provider = YouTubeMusicProvider()
+
+        ref = TrackRef(
+            provider="youtube_music",
+            track_id=track_id,
+        )
+
+        track = await provider.get_track(ref)
+
+        if track is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Track not found or unavailable.",
+            )
+
+        return track
+
+    except requests.exceptions.Timeout as error:
+        raise HTTPException(
+            status_code=504,
+            detail="Music provider timed out.",
+        ) from error
+
+    except requests.exceptions.HTTPError as error:
+        status = (
+            error.response.status_code
+            if error.response is not None
+            else None
+        )
+
+        raise HTTPException(
+            status_code=503 if status in (403, 429) else 502,
+            detail="Music provider unavailable.",
+        ) from error
+
+    except requests.exceptions.RequestException as error:
+        raise HTTPException(
+            status_code=502,
+            detail="Cannot connect to music provider.",
+        ) from error
+
+    except YTMusicError as error:
         raise HTTPException(
             status_code=502,
             detail="Music provider returned an error.",

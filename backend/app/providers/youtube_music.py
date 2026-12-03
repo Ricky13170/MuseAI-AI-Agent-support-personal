@@ -142,11 +142,22 @@ class YouTubeMusicProvider(MusicProvider):
         )
 
         details = result.get("videoDetails") or {}
+        playability = result.get("playabilityStatus") or {}
 
         video_id = details.get("videoId")
 
-        if not video_id or not details.get("title"):
+        if (
+            not video_id
+            or video_id != ref.track_id
+            or not details.get("title")
+        ):
             return None
+
+    # US004: Check playback eligibility
+        playback_available = (
+            playability.get("status") == "OK"
+            and playability.get("playableInEmbed") is True
+        )
 
         thumbnails = (
             details.get("thumbnail", {}).get("thumbnails", [])
@@ -181,6 +192,8 @@ class YouTubeMusicProvider(MusicProvider):
                 f"https://music.youtube.com/watch?v={video_id}"
             ),
             duration_seconds=duration_seconds,
-            playback_available=False,
-            playback_ref=None,
+            playback_available=playback_available,
+            playback_ref=(
+                video_id if playback_available else None
+            ),
         )

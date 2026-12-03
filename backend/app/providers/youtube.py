@@ -18,7 +18,11 @@ class YouTubeDataProvider(MusicProvider):
         self.api_key = api_key
 
     @staticmethod
-    def to_track(item: dict) -> Track | None:
+    def to_track(
+        item: dict,
+        *,
+        embeddable: bool = False,
+    ) -> Track | None:
         video_id = item.get("id", {}).get("videoId")
 
         if not video_id:
@@ -45,8 +49,8 @@ class YouTubeDataProvider(MusicProvider):
                 f"https://www.youtube.com/watch?v={video_id}"
             ),
             duration_seconds=None,
-            playback_available=False,
-            playback_ref=None,
+            playback_available=embeddable,
+            playback_ref=video_id if embeddable else None,
         )
 
     async def search(
@@ -76,7 +80,7 @@ class YouTubeDataProvider(MusicProvider):
         tracks = []
 
         for item in data.get("items", []):
-            track = self.to_track(item)
+            track = self.to_track(item, embeddable=True)
 
             if track is not None:
                 tracks.append(track)
@@ -91,10 +95,10 @@ class YouTubeDataProvider(MusicProvider):
             return None
 
         params = {
-            "part": "snippet",
-            "id": ref.track_id,
-            "key": self.api_key,
-        }
+        "part": "snippet,status",
+        "id": ref.track_id,
+        "key": self.api_key,
+    }
 
         async with httpx.AsyncClient(timeout=15) as client:
             response = await client.get(
@@ -111,4 +115,7 @@ class YouTubeDataProvider(MusicProvider):
         item = items[0]
         item["id"] = {"videoId": ref.track_id}
 
-        return self.to_track(item)
+        return self.to_track(
+            item,
+            embeddable=item.get("status", {}).get("embeddable") is True,
+        )

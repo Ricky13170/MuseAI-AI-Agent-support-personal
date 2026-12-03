@@ -1,0 +1,117 @@
+/* ========================================
+   MUSE — TRACK THUMBNAIL SYSTEM
+======================================== */
+
+.muse-thumbnail {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    overflow: hidden;
+    border-radius: 12px;
+
+    background: rgba(255, 255, 255, 0.045);
+
+    isolation: isolate;
+}
+
+.muse-thumbnail img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    border-radius: inherit;
+
+    animation: muse-thumbnail-appear 240ms ease-out;
+}
+
+.muse-thumbnail-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    color: rgba(211, 190, 255, 0.85);
+
+    background: linear-gradient(135deg,
+            rgba(153, 117, 225, 0.22),
+            rgba(70, 49, 110, 0.12));
+
+    border-radius: inherit;
+}
+
+@keyframes muse-thumbnail-appear {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .muse-thumbnail img {
+        animation: none;
+    }
+}
+
+/* GLOBAL SEARCH */
+
+.muse-thumbnail.global-search-thumbnail {
+    border-radius: 10px;
+}
+
+/* DISCOVER SEARCH */
+
+.search-result .muse-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* TRACK DETAILS */
+
+.track-details-cover.muse-thumbnail {
+    width: 100px !important;
+    height: 100px !important;
+    border-radius: 16px;
+}
+
+.track-details-cover.muse-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ========================================
+   MINI PLAYER THUMBNAIL
+======================================== */
+
+.mini-artwork .muse-thumbnail {
+    width: 100%;
+    height: 100%;
+
+    border-radius: inherit;
+    background: transparent;
+}
+
+.mini-artwork .muse-thumbnail img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+.mini-artwork .muse-thumbnail-placeholder {
+    border-radius: inherit;
+}

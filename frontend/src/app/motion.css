@@ -1,0 +1,434 @@
+/* =========================================
+   MUSE — GLOBAL MOTION DESIGN SYSTEM
+   Modal-safe version
+========================================= */
+
+:root {
+    --motion-fast: 150ms;
+    --motion-normal: 240ms;
+    --motion-slow: 380ms;
+
+    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1.2);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+
+/* =========================================
+   KEYFRAMES
+========================================= */
+
+@keyframes muse-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes muse-slide-up {
+    from {
+        opacity: 0;
+        translate: 0 8px;
+    }
+
+    to {
+        opacity: 1;
+        translate: none;
+    }
+}
+
+@keyframes muse-slide-right {
+    from {
+        opacity: 0;
+        translate: 16px 0;
+    }
+
+    to {
+        opacity: 1;
+        translate: none;
+    }
+}
+
+@keyframes muse-scale-in {
+    from {
+        opacity: 0;
+        scale: 0.97;
+    }
+
+    to {
+        opacity: 1;
+        scale: none;
+    }
+}
+
+@keyframes muse-pulse {
+
+    0%,
+    100% {
+        opacity: 0.55;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes muse-status-glow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 5px rgba(101, 221, 164, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 0 12px rgba(101, 221, 164, 0.6);
+    }
+}
+
+
+/* =========================================
+   GLOBAL BUTTON INTERACTIONS
+========================================= */
+
+button,
+.btn,
+.icon-btn,
+.nav-item {
+    transition:
+        background-color var(--motion-normal) ease,
+        border-color var(--motion-normal) ease,
+        color var(--motion-fast) ease,
+        box-shadow var(--motion-normal) ease,
+        scale var(--motion-fast) var(--ease-spring),
+        opacity var(--motion-fast) ease;
+}
+
+button:not(:disabled):active {
+    scale: 0.95;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline-offset: 4px;
+}
+
+
+/* =========================================
+   NAVIGATION SIDEBAR
+========================================= */
+
+.nav-item {
+    transition:
+        background var(--motion-normal) ease,
+        color var(--motion-normal) ease,
+        translate var(--motion-normal) var(--ease-smooth),
+        box-shadow var(--motion-normal) ease;
+}
+
+@media (hover: hover) {
+    .nav-item:hover {
+        translate: 3px 0;
+    }
+
+    .brand:hover {
+        scale: 1.025;
+    }
+}
+
+.brand {
+    transition:
+        scale var(--motion-normal) var(--ease-spring);
+}
+
+
+/* =========================================
+   PAGE TRANSITIONS
+   No transform on page containers
+========================================= */
+
+.main-pane>* {
+    animation:
+        muse-fade-in 280ms ease;
+}
+
+
+/* =========================================
+   SEARCH INPUT
+========================================= */
+
+.top-search,
+.discover-form {
+    transition:
+        background var(--motion-normal) ease,
+        border-color var(--motion-normal) ease,
+        box-shadow var(--motion-normal) ease;
+}
+
+.top-search:focus-within,
+.discover-form:focus-within {
+    border-color: rgba(195, 165, 255, 0.65);
+
+    box-shadow:
+        0 0 0 3px rgba(180, 145, 255, 0.08),
+        0 0 22px rgba(180, 145, 255, 0.12);
+}
+
+
+/* =========================================
+   SEARCH RESULTS
+========================================= */
+
+.search-result,
+section[aria-label='Global search results'] article {
+    transition:
+        translate var(--motion-normal) var(--ease-smooth),
+        background-color var(--motion-normal) ease,
+        border-color var(--motion-normal) ease,
+        box-shadow var(--motion-normal) ease;
+
+    animation:
+        muse-slide-up 350ms var(--ease-smooth) backwards;
+}
+
+.search-result:nth-child(2),
+section[aria-label='Global search results'] article:nth-child(2) {
+    animation-delay: 35ms;
+}
+
+.search-result:nth-child(3),
+section[aria-label='Global search results'] article:nth-child(3) {
+    animation-delay: 70ms;
+}
+
+.search-result:nth-child(4),
+section[aria-label='Global search results'] article:nth-child(4) {
+    animation-delay: 105ms;
+}
+
+.search-result:nth-child(5),
+section[aria-label='Global search results'] article:nth-child(5) {
+    animation-delay: 140ms;
+}
+
+.search-result:nth-child(6),
+section[aria-label='Global search results'] article:nth-child(6) {
+    animation-delay: 175ms;
+}
+
+.search-result:nth-child(n+7),
+section[aria-label='Global search results'] article:nth-child(n+7) {
+    animation-delay: 210ms;
+}
+
+@media (hover: hover) {
+
+    .search-result:hover,
+    section[aria-label='Global search results'] article:hover {
+        translate: 0 -2px;
+
+        border-color: rgba(190, 165, 255, 0.45);
+
+        box-shadow:
+            0 6px 24px rgba(0, 0, 0, 0.12);
+    }
+}
+
+
+/* =========================================
+   ARTWORK
+========================================= */
+
+.search-result img,
+.track-details-cover,
+.mini-artwork img {
+    transition:
+        scale var(--motion-normal) var(--ease-smooth);
+}
+
+@media (hover: hover) {
+    .search-result:hover img {
+        scale: 1.035;
+    }
+}
+
+
+/* =========================================
+   MODAL — SAFE ANIMATION
+========================================= */
+
+[role='dialog'] {
+    animation:
+        muse-fade-in 240ms ease;
+}
+
+.track-details {
+    animation:
+        muse-fade-in 280ms var(--ease-smooth);
+}
+
+.track-play-button,
+.track-source-button {
+    transition:
+        scale var(--motion-fast) var(--ease-spring),
+        background var(--motion-normal) ease,
+        box-shadow var(--motion-normal) ease;
+}
+
+.track-play-button:hover {
+    box-shadow:
+        0 5px 22px rgba(185, 150, 255, 0.2);
+}
+
+
+/* =========================================
+   NOW PLAYING SIDEBAR
+========================================= */
+
+.now-playing-sidebar {
+    animation:
+        muse-fade-in 350ms var(--ease-smooth);
+}
+
+.now-playing-source {
+    transition:
+        background var(--motion-normal) ease,
+        translate var(--motion-fast) var(--ease-smooth);
+}
+
+.now-playing-source:hover {
+    translate: 0 -1px;
+}
+
+
+/* =========================================
+   FLOATING MINI PLAYER
+   Preserve original fixed positioning
+========================================= */
+
+footer.player-bar.muse-mini-player {
+    animation:
+        muse-fade-in 300ms var(--ease-smooth);
+
+    transition:
+        background var(--motion-normal) ease,
+        border-color var(--motion-normal) ease,
+        box-shadow var(--motion-normal) ease;
+}
+
+.muse-mini-player .mini-play-button {
+    transition:
+        scale var(--motion-fast) var(--ease-spring),
+        background var(--motion-normal) ease,
+        box-shadow var(--motion-normal) ease;
+}
+
+.muse-mini-player .mini-play-button:hover:not(:disabled) {
+    box-shadow:
+        0 4px 20px rgba(210, 185, 255, 0.35);
+}
+
+.muse-mini-player .mini-track-info {
+    animation:
+        muse-fade-in 250ms ease;
+}
+
+.muse-mini-player .mini-artwork {
+    animation:
+        muse-scale-in 300ms var(--ease-smooth);
+}
+
+
+/* =========================================
+   PLAYBACK STATUS
+========================================= */
+
+.mini-status-dot.playing,
+.now-playing-dot.playing {
+    animation:
+        muse-status-glow 2.4s ease-in-out infinite;
+}
+
+.mini-status-dot.loading,
+.mini-status-dot.resolving,
+.mini-status-dot.buffering,
+.now-playing-dot.loading,
+.now-playing-dot.resolving,
+.now-playing-dot.buffering {
+    animation:
+        muse-pulse 1.4s ease-in-out infinite;
+}
+
+
+/* =========================================
+   PROGRESS BAR
+========================================= */
+
+.muse-mini-player .mini-progress-fill {
+    transition:
+        background-color 160ms ease;
+}
+
+.muse-mini-player .mini-progress-input::-webkit-slider-thumb {
+    transition:
+        transform 180ms var(--ease-spring),
+        box-shadow 180ms ease;
+}
+
+.muse-mini-player .mini-progress-input:hover::-webkit-slider-thumb {
+    box-shadow:
+        0 0 12px rgba(210, 185, 255, 0.7);
+}
+
+.muse-mini-player .mini-progress-input::-moz-range-thumb {
+    transition:
+        transform 180ms var(--ease-spring);
+}
+
+
+/* =========================================
+   QUEUE PANEL
+========================================= */
+
+.queue-panel,
+.queue-drawer {
+    animation:
+        muse-fade-in 300ms var(--ease-smooth);
+}
+
+
+/* =========================================
+   LOADING AND NOTIFICATIONS
+========================================= */
+
+.discover-empty[role='status'],
+.notice,
+.track-playback-notice,
+.now-playing-error,
+.mini-player-error {
+    animation:
+        muse-fade-in 280ms ease;
+}
+
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

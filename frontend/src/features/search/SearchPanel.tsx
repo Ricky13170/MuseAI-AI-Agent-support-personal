@@ -1,9 +1,15 @@
 import { TrackDetails } from './TrackDetails'
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../../components/Icon'
-import { searchCatalog, type Track } from '../../lib/api'
+import { searchCatalog, searchCatalogFiltered, type Track } from '../../lib/api'
+import { SearchFilters } from './SearchFilters'
 
-// Các trạng thái của Search
+import {
+    EMPTY_SEARCH_FILTERS,
+    type SearchFilters as SearchFiltersType,
+    type FilteredSearchResult,
+} from '../../types/search'
+
 type SearchStatus =
     | 'idle'
     | 'loading'
@@ -11,7 +17,7 @@ type SearchStatus =
     | 'empty'
     | 'error'
 
-// Chuyển thời lượng giây thành mm:ss
+// mm:ss
 function formatDuration(seconds: number | null): string {
     if (seconds === null) return '—'
 
@@ -22,22 +28,36 @@ function formatDuration(seconds: number | null): string {
 }
 
 export function Discover({ query }: { query: string }) {
-    // Từ khóa đang nhập
+    // Typing input
     const [value, setValue] = useState(query)
 
-    // Từ khóa đã thực hiện Search
+    // Search
     const [searched, setSearched] = useState('')
 
-    // Danh sách bài hát thật từ Backend
+    // Music list from Backend
     const [tracks, setTracks] = useState<Track[]>([])
 
-    // Trạng thái Search
+    // Search Status
     const [status, setStatus] = useState<SearchStatus>('idle')
 
-    // Thông báo lỗi
+    // Error notification
     const [error, setError] = useState('')
 
-    // Quản lý request đang chạy
+
+    const [draftFilters, setDraftFilters] = useState<SearchFiltersType>({ ...EMPTY_SEARCH_FILTERS })
+
+    const [appliedFilters, setAppliedFilters] = useState<SearchFiltersType>({ ...EMPTY_SEARCH_FILTERS })
+
+    const [originalTracks, setOriginalTracks] = useState<Track[]>([])
+
+    const [filterResult, setFilterResult] = useState<FilteredSearchResult | null>(null)
+
+    const [filterLoading, setFilterLoading] = useState(false)
+
+    const [filterError, setFilterError] = useState('')
+
+
+    // Request management
     const request = useRef<AbortController | null>(null)
 
     const [selectedTrack, setSelectedTrack] = useState<Track | null>(null)
@@ -51,11 +71,19 @@ export function Discover({ query }: { query: string }) {
     function edit(text: string) {
         setSelectedTrack(null)
         request.current?.abort()
+        request.current = null
 
         setValue(text)
         setTracks([])
         setError('')
         setStatus('idle')
+        setSearched('')
+        setOriginalTracks([])
+        setFilterResult(null)
+        setDraftFilters({ ...EMPTY_SEARCH_FILTERS })
+        setAppliedFilters({ ...EMPTY_SEARCH_FILTERS })
+        setFilterError('')
+        setFilterLoading(false)
     }
 
     // Hàm tìm kiếm chính
@@ -65,11 +93,18 @@ export function Discover({ query }: { query: string }) {
 
         // Hủy request cũ nếu có
         request.current?.abort()
+        request.current = null
 
         // US-001 AC2: Không tìm kiếm query rỗng
         if (!term) {
             setTracks([])
             setSearched('')
+            setOriginalTracks([])
+            setFilterResult(null)
+            setDraftFilters({ ...EMPTY_SEARCH_FILTERS })
+            setAppliedFilters({ ...EMPTY_SEARCH_FILTERS })
+            setFilterError('')
+            setFilterLoading(false)
             setError('Please enter a song, artist, or keyword.')
             setStatus('error')
             return
@@ -83,6 +118,12 @@ export function Discover({ query }: { query: string }) {
         setTracks([])
         setError('')
         setStatus('loading')
+        setOriginalTracks([])
+        setFilterResult(null)
+        setDraftFilters({ ...EMPTY_SEARCH_FILTERS })
+        setAppliedFilters({ ...EMPTY_SEARCH_FILTERS })
+        setFilterError('')
+        setFilterLoading(false)
 
         try {
             // Gọi API Client để lấy Track[]
@@ -95,6 +136,7 @@ export function Discover({ query }: { query: string }) {
             if (controller.signal.aborted) return
 
             setTracks(results)
+            setOriginalTracks(results)
 
             // US-001 AC1 và AC3
             setStatus(results.length > 0 ? 'success' : 'empty')
@@ -116,6 +158,92 @@ export function Discover({ query }: { query: string }) {
             }
         }
     }
+
+
+    // US-003: Fetch the same query using optional filters.
+    // draftFilters is only committed to appliedFilters after a successful response.
+    async function handleApplyFilters(nextFilters: SearchFiltersType = draftFilters) {
+        if (!searched.trim()) return
+
+        request.current?.abort()
+        const controller = new AbortController()
+        request.current = controller
+
+        setSelectedTrack(null)
+        setFilterLoading(true)
+        setFilterError('')
+
+        try {
+            const result = await searchCatalogFiltered(
+                searched,
+                nextFilters,
+                controller.signal,
+            )
+            if (controller.signal.aborted || request.current !== controller) return
+
+            setTracks(result.tracks)
+            setFilterResult(result)
+            setDraftFilters({ ...nextFilters })
+            setAppliedFilters({ ...nextFilters })
+            setStatus(result.tracks.length > 0 ? 'success' : 'empty')
+        } catch (cause) {
+            if (controller.signal.aborted || request.current !== controller) return
+            // Preserve the previously displayed search results on failure.
+            setFilterError(
+                cause instanceof Error ? cause.message : 'Unable to apply search filters.',
+            )
+        } finally {
+            if (request.current === controller) {
+                request.current = null
+                setFilterLoading(false)
+            }
+        }
+    }
+
+    function handleClearFilters() {
+        const emptyFilters = { ...EMPTY_SEARCH_FILTERS }
+        setDraftFilters(emptyFilters)
+        setFilterError('')
+
+        if (!searched.trim()) {
+            setAppliedFilters(emptyFilters)
+            setFilterResult(null)
+            return
+        }
+        // If filters were never applied, no API request is needed.
+        const hasAppliedFilters = Object.values(appliedFilters).some(
+            (value) => value !== null,
+        )
+        if (!hasAppliedFilters) {
+            request.current?.abort()
+            request.current = null
+            setFilterLoading(false)
+            setTracks(originalTracks)
+            setFilterResult(null)
+            setStatus(originalTracks.length ? 'success' : 'empty')
+            return
+        }
+
+        void handleApplyFilters(emptyFilters)
+    }
+
+    // Retain options from the original result set even after filtering.
+    // Add provider-returned options when available without losing initial ones.
+    const availableArtists = Array.from(new Set([
+        ...originalTracks.flatMap((track) => track.artists),
+        ...(filterResult?.available_artists ?? []),
+    ])).sort((a, b) => a.localeCompare(b))
+
+    const availableVersions = Array.from(new Set([
+        ...originalTracks.map((track) => track.version).filter(
+            (version): version is string => typeof version === 'string' && version.length > 0,
+        ),
+        ...(filterResult?.available_versions ?? []),
+    ])).sort((a, b) => a.localeCompare(b))
+
+    const hasAppliedFilters = Object.values(appliedFilters).some(
+        (value) => value !== null,
+    )
 
     return (
         <div className="discover">
@@ -163,6 +291,45 @@ export function Discover({ query }: { query: string }) {
                 </button>
             </form>
 
+            {/* US-003: FILTERS – visible after an initial search */}
+            {searched && (status === 'success' || status === 'empty') && (
+                <>
+                    <SearchFilters
+                        filters={draftFilters}
+                        availableArtists={availableArtists}
+                        availableVersions={availableVersions}
+                        onChange={setDraftFilters}
+                        onApply={() => void handleApplyFilters()}
+                        onClear={handleClearFilters}
+                        isLoading={filterLoading}
+                    />
+
+                    {filterError && (
+                        <div className="notice" role="alert">
+                            <Icon name="info" size={20} />
+                            <div>
+                                <strong>Unable to apply filters</strong>
+                                <p>{filterError}</p>
+                            </div>
+                        </div>
+                    )}
+
+                    {filterResult && (
+                        <div className="search-filter-summary" role="status" aria-live="polite">
+                            Showing {filterResult.matched_count} of{' '}
+                            {filterResult.candidate_count} retrieved tracks.
+                        </div>
+                    )}
+
+                    {filterResult?.warnings.map((warning, index) => (
+                        <div className="notice" role="status" key={`${index}-${warning}`}>
+                            <Icon name="info" size={20} />
+                            <p>{warning}</p>
+                        </div>
+                    ))}
+                </>
+            )}
+
             {/* ERROR STATE */}
             {status === 'error' && (
                 <div className="notice" role="alert">
@@ -204,12 +371,17 @@ export function Discover({ query }: { query: string }) {
                 <div className="discover-empty" role="status">
                     <Icon name="search" size={40} />
 
-                    <h3>No tracks found</h3>
-
-                    <p>
-                        No matching tracks for "{searched}".
-                        Try another keyword.
-                    </p>
+                    {filterResult && hasAppliedFilters && filterResult.candidate_count > 0 ? (
+                        <>
+                            <h3>No tracks match your filters</h3>
+                            <p>Try adjusting or clearing your filters to see more results.</p>
+                        </>
+                    ) : (
+                        <>
+                            <h3>No tracks found</h3>
+                            <p>No matching tracks for "{searched}". Try another keyword.</p>
+                        </>
+                    )}
                 </div>
             )}
 

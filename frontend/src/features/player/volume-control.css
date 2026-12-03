@@ -1,0 +1,349 @@
+/* =========================================
+   MUSE — VERTICAL VOLUME CONTROL
+========================================= */
+
+.muse-mini-player .muse-volume {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 28px;
+    height: 28px;
+
+    overflow: visible;
+}
+
+
+/* VOLUME BUTTON */
+
+.muse-mini-player .muse-volume-button {
+    width: 28px;
+    height: 28px;
+
+    padding: 0;
+
+    background: transparent;
+    border: none;
+
+    color: inherit;
+
+    cursor: pointer;
+
+    transition:
+        color 150ms ease,
+        transform 150ms ease;
+}
+
+.muse-mini-player .muse-volume-button:hover,
+.muse-mini-player .muse-volume-button.is-active {
+    color: #d8c5ff;
+}
+
+
+/* =========================================
+   FLOATING VOLUME POPUP
+========================================= */
+
+.muse-mini-player .muse-volume-popup {
+    position: absolute !important;
+
+    top: auto !important;
+    bottom: calc(100% + 12px) !important;
+
+    left: 50% !important;
+    right: auto !important;
+
+    transform: translateX(-50%);
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 34px !important;
+    height: 146px !important;
+
+    min-width: 34px !important;
+
+    padding: 12px 0;
+
+    box-sizing: border-box;
+
+    border: 1px solid rgba(220, 205, 255, 0.22);
+    border-radius: 6px;
+
+    background: rgba(28, 23, 39, 0.78);
+
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.2);
+
+    overflow: visible !important;
+
+    z-index: 1000;
+
+    animation: muse-volume-enter 140ms ease-out;
+}
+
+
+/* INVISIBLE HOVER BRIDGE */
+
+.muse-mini-player .muse-volume-popup::before {
+    content: '';
+
+    position: absolute;
+
+    top: 100%;
+    left: -8px;
+    right: -8px;
+
+    height: 16px;
+
+    background: transparent;
+}
+
+
+/* SMALL ARROW */
+
+.muse-mini-player .muse-volume-popup::after {
+    content: '';
+
+    position: absolute;
+
+    bottom: -5px;
+    left: 50%;
+
+    width: 8px;
+    height: 8px;
+
+    transform: translateX(-50%) rotate(45deg);
+
+    background: rgba(28, 23, 39, 0.9);
+
+    border-right: 1px solid rgba(220, 205, 255, 0.22);
+    border-bottom: 1px solid rgba(220, 205, 255, 0.22);
+
+    pointer-events: none;
+}
+
+
+/* =========================================
+   VERTICAL SLIDER
+========================================= */
+
+.muse-mini-player .muse-volume-track {
+    position: relative;
+
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+
+    width: 24px !important;
+    height: 120px !important;
+}
+
+
+/* THIN VOLUME LINE */
+
+.muse-mini-player .muse-volume-line {
+    position: absolute;
+
+    top: 6px;
+    bottom: 6px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: 3px;
+
+    border-radius: 999px;
+
+    background: linear-gradient(to top,
+            #eee7ff var(--volume-level),
+            rgba(255, 255, 255, 0.2) var(--volume-level));
+
+    pointer-events: none;
+}
+
+
+/* ACTUAL RANGE INPUT */
+
+.muse-mini-player input.muse-volume-input {
+    position: absolute !important;
+
+    top: 50% !important;
+    left: 50% !important;
+
+    appearance: none !important;
+    -webkit-appearance: none !important;
+
+    writing-mode: horizontal-tb !important;
+    direction: ltr !important;
+
+    width: 120px !important;
+    height: 24px !important;
+
+    min-width: 0 !important;
+    max-width: none !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    border: none !important;
+
+    background: transparent !important;
+
+    transform:
+        translate(-50%, -50%) rotate(-90deg) !important;
+
+    transform-origin: center;
+
+    cursor: pointer;
+    touch-action: none;
+
+    z-index: 2;
+}
+
+
+/* CHROME / EDGE / SAFARI */
+
+.muse-mini-player input.muse-volume-input::-webkit-slider-runnable-track {
+    height: 3px !important;
+
+    background: transparent !important;
+
+    border: none !important;
+}
+
+.muse-mini-player input.muse-volume-input::-webkit-slider-thumb {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+
+    width: 12px !important;
+    height: 12px !important;
+
+    margin-top: -4.5px;
+
+    border: 1px solid #eee7ff !important;
+    border-radius: 50% !important;
+
+    background: #30283d !important;
+
+    box-shadow: none !important;
+}
+
+
+/* FIREFOX */
+
+.muse-mini-player input.muse-volume-input::-moz-range-track {
+    height: 3px;
+
+    background: transparent;
+
+    border: none;
+}
+
+.muse-mini-player input.muse-volume-input::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+
+    box-sizing: border-box;
+
+    border: 1px solid #eee7ff;
+    border-radius: 50%;
+
+    background: #30283d;
+}
+
+
+/* =========================================
+   ANIMATION
+========================================= */
+
+@keyframes muse-volume-enter {
+    from {
+        opacity: 0;
+
+        transform: translate(-50%, 5px);
+    }
+
+    to {
+        opacity: 1;
+
+        transform: translate(-50%, 0);
+    }
+}
+
+
+/* =========================================
+   COMPACT PLAYER TOOLS
+========================================= */
+
+.muse-mini-player .mini-tools {
+    gap: 6px;
+
+    overflow: visible !important;
+}
+
+.muse-mini-player .mini-player-main {
+    overflow: visible !important;
+}
+
+footer.player-bar.muse-mini-player {
+    overflow: visible !important;
+}
+
+
+/* =========================================
+   LIGHT MODE
+========================================= */
+
+[data-theme='light'] .muse-mini-player .muse-volume-popup {
+    background: rgba(247, 241, 255, 0.85);
+
+    border-color: rgba(100, 75, 145, 0.2);
+}
+
+[data-theme='light'] .muse-mini-player .muse-volume-popup::after {
+    background: rgba(247, 241, 255, 0.95);
+
+    border-color: rgba(100, 75, 145, 0.2);
+}
+
+[data-theme='light'] .muse-mini-player .muse-volume-line {
+    background: linear-gradient(to top,
+            #8062b5 var(--volume-level),
+            rgba(100, 75, 145, 0.2) var(--volume-level));
+}
+
+[data-theme='light'] .muse-mini-player input.muse-volume-input::-webkit-slider-thumb {
+    background: #f5efff !important;
+
+    border-color: #8062b5 !important;
+}
+
+[data-theme='light'] .muse-mini-player input.muse-volume-input::-moz-range-thumb {
+    background: #f5efff;
+
+    border-color: #8062b5;
+}
+
+@media (max-width: 400px) {
+    .muse-mini-player .mini-tools {
+        gap: 3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .muse-mini-player .muse-volume-popup {
+        animation: none;
+    }
+}

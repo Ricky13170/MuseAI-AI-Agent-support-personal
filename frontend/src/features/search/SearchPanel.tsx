@@ -1,9 +1,18 @@
 import { TrackDetails } from './TrackDetails'
-import { useEffect, useRef, useState } from 'react'
-import { Icon } from '../../components/Icon'
-import { searchCatalog, type Track } from '../../lib/api'
+import { TrackThumbnail } from '../../components/TrackThumbnail'
+import {
+    useEffect,
+    useRef,
+    useState,
+} from 'react'
 
-// Các trạng thái của Search
+import { Icon } from '../../components/Icon'
+
+import {
+    searchCatalog,
+    type Track,
+} from '../../lib/api'
+
 type SearchStatus =
     | 'idle'
     | 'loading'
@@ -11,45 +20,67 @@ type SearchStatus =
     | 'empty'
     | 'error'
 
-// Chuyển thời lượng giây thành mm:ss
-function formatDuration(seconds: number | null): string {
+interface DiscoverProps {
+    query: string
+
+    onPlay?: (
+        track: Track,
+        tracks: Track[]
+    ) => void
+
+    onAddToQueue?: (track: Track) => void
+
+    onPlayNext?: (track: Track) => void
+}
+
+function formatDuration(
+    seconds: number | null
+): string {
+
     if (seconds === null) return '—'
 
     const minutes = Math.floor(seconds / 60)
-    const remainder = String(seconds % 60).padStart(2, '0')
+
+    const remainder = String(
+        seconds % 60
+    ).padStart(2, '0')
 
     return `${minutes}:${remainder}`
 }
 
-export function Discover({ query }: { query: string }) {
-    // Từ khóa đang nhập
+export function Discover({
+    query,
+    onPlay,
+    onAddToQueue,
+    onPlayNext,
+}: DiscoverProps) {
+
     const [value, setValue] = useState(query)
 
-    // Từ khóa đã thực hiện Search
-    const [searched, setSearched] = useState('')
+    const [searched, setSearched] =
+        useState('')
 
-    // Danh sách bài hát thật từ Backend
-    const [tracks, setTracks] = useState<Track[]>([])
+    const [tracks, setTracks] =
+        useState<Track[]>([])
 
-    // Trạng thái Search
-    const [status, setStatus] = useState<SearchStatus>('idle')
+    const [status, setStatus] =
+        useState<SearchStatus>('idle')
 
-    // Thông báo lỗi
     const [error, setError] = useState('')
 
-    // Quản lý request đang chạy
-    const request = useRef<AbortController | null>(null)
+    const request =
+        useRef<AbortController | null>(null)
 
-    const [selectedTrack, setSelectedTrack] = useState<Track | null>(null)
+    const [selectedTrack, setSelectedTrack] =
+        useState<Track | null>(null)
 
-    // Hủy request khi component bị unmount
     useEffect(() => {
         return () => request.current?.abort()
     }, [])
 
-    // Khi người dùng thay đổi từ khóa
     function edit(text: string) {
         setSelectedTrack(null)
+
         request.current?.abort()
 
         setValue(text)
@@ -58,24 +89,29 @@ export function Discover({ query }: { query: string }) {
         setStatus('idle')
     }
 
-    // Hàm tìm kiếm chính
     async function search(input: string) {
+
         setSelectedTrack(null)
+
         const term = input.trim()
 
-        // Hủy request cũ nếu có
         request.current?.abort()
 
-        // US-001 AC2: Không tìm kiếm query rỗng
         if (!term) {
             setTracks([])
             setSearched('')
-            setError('Please enter a song, artist, or keyword.')
+
+            setError(
+                'Please enter a song, artist, or keyword.'
+            )
+
             setStatus('error')
             return
         }
 
-        const controller = new AbortController()
+        const controller =
+            new AbortController()
+
         request.current = controller
 
         setValue(term)
@@ -85,19 +121,20 @@ export function Discover({ query }: { query: string }) {
         setStatus('loading')
 
         try {
-            // Gọi API Client để lấy Track[]
             const results = await searchCatalog(
                 term,
                 controller.signal
             )
 
-            // Bỏ qua kết quả của request đã hủy
             if (controller.signal.aborted) return
 
             setTracks(results)
 
-            // US-001 AC1 và AC3
-            setStatus(results.length > 0 ? 'success' : 'empty')
+            setStatus(
+                results.length > 0
+                    ? 'success'
+                    : 'empty'
+            )
 
         } catch (cause) {
             if (controller.signal.aborted) return
@@ -121,7 +158,9 @@ export function Discover({ query }: { query: string }) {
         <div className="discover">
 
             {/* PAGE HEADING */}
+
             <div className="page-head">
+
                 <div className="eyebrow accent">
                     YOUR NEXT DISCOVERY
                 </div>
@@ -133,16 +172,19 @@ export function Discover({ query }: { query: string }) {
                 <p>
                     Search by song, artist, or keyword.
                 </p>
+
             </div>
 
-            {/* SEARCH BAR */}
+            {/* SEARCH FORM */}
+
             <form
                 className="discover-form"
-                onSubmit={(event) => {
+                onSubmit={event => {
                     event.preventDefault()
                     void search(value)
                 }}
             >
+
                 <Icon name="search" size={24} />
 
                 <input
@@ -150,7 +192,9 @@ export function Discover({ query }: { query: string }) {
                     aria-label="Search tracks and artists"
                     placeholder="What do you want to listen to?"
                     value={value}
-                    onChange={(event) => edit(event.target.value)}
+                    onChange={event =>
+                        edit(event.target.value)
+                    }
                 />
 
                 <button
@@ -158,15 +202,30 @@ export function Discover({ query }: { query: string }) {
                     type="submit"
                     disabled={status === 'loading'}
                 >
-                    {status === 'loading' ? 'Searching...' : 'Search'}
-                    <Icon name="arrow-right" size={16} />
+                    {status === 'loading'
+                        ? 'Searching...'
+                        : 'Search'}
+
+                    <Icon
+                        name="arrow-right"
+                        size={16}
+                    />
                 </button>
+
             </form>
 
             {/* ERROR STATE */}
+
             {status === 'error' && (
-                <div className="notice" role="alert">
-                    <Icon name="info" size={20} />
+                <div
+                    className="notice"
+                    role="alert"
+                >
+
+                    <Icon
+                        name="info"
+                        size={20}
+                    />
 
                     <div>
                         <strong>Unable to search</strong>
@@ -181,28 +240,50 @@ export function Discover({ query }: { query: string }) {
                             setStatus('idle')
                         }}
                     >
-                        <Icon name="x" size={16} />
+                        <Icon
+                            name="x"
+                            size={16}
+                        />
                     </button>
+
                 </div>
             )}
 
             {/* LOADING STATE */}
+
             {status === 'loading' && (
                 <div
                     className="discover-empty"
                     role="status"
                     aria-live="polite"
                 >
-                    <Icon name="disc" size={42} />
+
+                    <Icon
+                        name="disc"
+                        size={42}
+                    />
+
                     <h3>Searching music...</h3>
-                    <p>Looking for real tracks from YouTube.</p>
+
+                    <p>
+                        Looking for real tracks from YouTube.
+                    </p>
+
                 </div>
             )}
 
             {/* EMPTY STATE */}
+
             {status === 'empty' && (
-                <div className="discover-empty" role="status">
-                    <Icon name="search" size={40} />
+                <div
+                    className="discover-empty"
+                    role="status"
+                >
+
+                    <Icon
+                        name="search"
+                        size={40}
+                    />
 
                     <h3>No tracks found</h3>
 
@@ -210,56 +291,64 @@ export function Discover({ query }: { query: string }) {
                         No matching tracks for "{searched}".
                         Try another keyword.
                     </p>
+
                 </div>
             )}
 
-            {/* SUCCESS: SEARCH RESULTS */}
+            {/* SEARCH RESULTS */}
+
             {status === 'success' && (
                 <section
                     className="discover-results"
                     aria-label="Search results"
                 >
+
                     <div className="section-heading">
+
                         <div>
+
                             <div className="eyebrow">
                                 SEARCH RESULTS
                             </div>
 
-                            <h2>Results for "{searched}"</h2>
+                            <h2>
+                                Results for "{searched}"
+                            </h2>
+
                         </div>
 
                         <span className="search-count">
                             {tracks.length} tracks
                         </span>
+
                     </div>
 
                     <div className="search-result-list">
-                        {tracks.map((track) => (
+
+                        {tracks.map(track => (
                             <div
                                 className="search-result"
                                 key={
                                     `${track.ref.provider}:${track.ref.track_id}`
                                 }
                             >
-                                {/* Thumbnail */}
-                                {track.thumbnail_url ? (
-                                    <img
-                                        src={track.thumbnail_url}
-                                        alt=""
-                                        loading="lazy"
-                                    />
-                                ) : (
-                                    <span className="search-result-placeholder">
-                                        <Icon name="disc" size={26} />
-                                    </span>
-                                )}
 
-                                {/* Track metadata */}
+                                <TrackThumbnail
+                                    src={track.thumbnail_url}
+                                    trackId={track.ref.track_id}
+                                    provider={track.ref.provider}
+                                    className="search-result-thumbnail"
+                                    size={64}
+                                />
+
                                 <div className="search-result-info">
+
                                     <button
                                         type="button"
                                         title={track.title}
-                                        onClick={() => setSelectedTrack(track)}
+                                        onClick={() =>
+                                            setSelectedTrack(track)
+                                        }
                                         style={{
                                             background: 'none',
                                             border: 'none',
@@ -275,18 +364,24 @@ export function Discover({ query }: { query: string }) {
                                     </button>
 
                                     <small>
-                                        {track.artists.join(', ') || 'Unknown channel'}
+
+                                        {track.artists.join(', ')
+                                            || 'Unknown channel'}
+
                                         {' · '}
+
                                         {track.ref.provider}
+
                                     </small>
+
                                 </div>
 
-                                {/* Duration */}
                                 <span className="search-result-duration">
-                                    {formatDuration(track.duration_seconds)}
+                                    {formatDuration(
+                                        track.duration_seconds
+                                    )}
                                 </span>
 
-                                {/* Original provider URL */}
                                 {track.source_url && (
                                     <a
                                         className="search-result-source"
@@ -295,69 +390,123 @@ export function Discover({ query }: { query: string }) {
                                         rel="noopener noreferrer"
                                     >
                                         Open source
-                                        <Icon name="arrow-up-right" size={16} />
+
+                                        <Icon
+                                            name="arrow-up-right"
+                                            size={16}
+                                        />
                                     </a>
                                 )}
+
                             </div>
                         ))}
+
                     </div>
+
                 </section>
             )}
 
             {/* INITIAL STATE */}
+
             {status === 'idle' && (
                 <>
                     <div className="content-section">
+
                         <div className="section-heading">
+
                             <div>
+
                                 <div className="eyebrow">
                                     NOT SURE WHERE TO START?
                                 </div>
 
-                                <h2>Start with an idea</h2>
+                                <h2>
+                                    Start with an idea
+                                </h2>
+
                             </div>
+
                         </div>
 
                         <div className="search-chips">
+
                             {[
                                 'Lo-fi beats',
                                 'Vietnamese indie',
                                 'Jazz for work',
-                                'Acoustic evenings'
-                            ].map((chip) => (
+                                'Acoustic evenings',
+                            ].map(chip => (
                                 <button
                                     key={chip}
-                                    onClick={() => void search(chip)}
+                                    onClick={() =>
+                                        void search(chip)
+                                    }
                                 >
-                                    <Icon name="search" size={16} />
+
+                                    <Icon
+                                        name="search"
+                                        size={16}
+                                    />
+
                                     {chip}
-                                    <Icon name="arrow-up-right" size={16} />
+
+                                    <Icon
+                                        name="arrow-up-right"
+                                        size={16}
+                                    />
+
                                 </button>
                             ))}
+
                         </div>
+
                     </div>
 
                     <div className="discover-empty">
+
                         <span className="disc-art">
-                            <Icon name="disc" size={68} />
+
+                            <Icon
+                                name="disc"
+                                size={68}
+                            />
+
                             <i>♪</i>
+
                         </span>
 
-                        <h3>A whole world of music awaits.</h3>
+                        <h3>
+                            A whole world of music awaits.
+                        </h3>
 
                         <p>
                             Type a song, artist, or keyword
                             and press Search.
                         </p>
+
                     </div>
                 </>
             )}
+
+            {/* TRACK DETAILS */}
+
             {selectedTrack && (
                 <TrackDetails
                     track={selectedTrack}
-                    onClose={() => setSelectedTrack(null)}
+                    onClose={() =>
+                        setSelectedTrack(null)
+                    }
+                    onPlay={
+                        onPlay
+                            ? track =>
+                                onPlay(track, tracks)
+                            : undefined
+                    }
+                    onAddToQueue={onAddToQueue}
+                    onPlayNext={onPlayNext}
                 />
             )}
+
         </div>
     )
 }

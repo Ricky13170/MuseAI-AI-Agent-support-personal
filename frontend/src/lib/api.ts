@@ -102,3 +102,16 @@ export async function sendAgentMessage(
         })
     )
 }
+// F002 - US004: Resolve playback reference
+export async function getTrackPlayback(
+    trackId: string,
+    signal?: AbortSignal
+): Promise<Track> {
+
+    const response = await fetch(
+        `/api/music/tracks/${encodeURIComponent(trackId)}/playback`,
+        { signal }
+    )
+
+    return handle<Track>(response)
+}

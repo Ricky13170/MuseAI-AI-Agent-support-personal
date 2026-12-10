@@ -144,3 +144,72 @@ async def get_track_playback(track_id: str):
             status_code=502,
             detail="Music provider returned an error.",
         ) from error
+
+
+# US006 - Related tracks for continuous playback
+
+@router.get(
+    "/tracks/{track_id}/related",
+    response_model=list[Track],
+)
+async def get_related_tracks(
+    track_id: str,
+    limit: int = Query(
+        default=10,
+        ge=1,
+        le=25,
+    ),
+):
+
+    if not track_id.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="A valid track ID is required.",
+        )
+
+    try:
+        provider = YouTubeMusicProvider()
+
+        tracks = await provider.get_related_tracks(
+            track_id=track_id,
+            limit=limit,
+        )
+
+        return tracks
+
+    except requests.exceptions.Timeout as error:
+        raise HTTPException(
+            status_code=504,
+            detail="Music provider timed out.",
+        ) from error
+
+    except requests.exceptions.HTTPError as error:
+
+        status = (
+            error.response.status_code
+            if error.response is not None
+            else None
+        )
+
+        raise HTTPException(
+            status_code=503 if status in (403, 429) else 502,
+            detail="Music provider unavailable.",
+        ) from error
+
+    except requests.exceptions.RequestException as error:
+        raise HTTPException(
+            status_code=502,
+            detail="Cannot connect to music provider.",
+        ) from error
+
+    except YTMusicError as error:
+
+        logger.warning(
+            "Related tracks provider error: %s",
+            error,
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to retrieve related tracks.",
+        ) from error

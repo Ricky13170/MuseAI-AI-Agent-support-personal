@@ -197,3 +197,86 @@ class YouTubeMusicProvider(MusicProvider):
                 video_id if playback_available else None
             ),
         )
+
+    # US006 - Retrieve related tracks for continuous playback
+    async def get_related_tracks(
+        self,
+        track_id: str,
+        limit: int = 10,
+    ) -> list[Track]:
+
+        track_id = track_id.strip()
+
+        if not track_id or limit <= 0:
+            return []
+
+        limit = min(limit, 25)
+
+        result = await asyncio.to_thread(
+            self.client.get_watch_playlist,
+            videoId=track_id,
+            limit=25,
+            radio=True,
+        )
+
+        if not isinstance(result, dict):
+            return []
+
+        items = result.get("tracks") or []
+
+        if not isinstance(items, list):
+            return []
+
+        tracks: list[Track] = []
+
+        # Exclude the currently playing track
+        seen_ids = {track_id}
+
+        for item in items:
+
+            if not isinstance(item, dict):
+                continue
+
+            video_id = item.get("videoId")
+            title = item.get("title")
+
+            if not isinstance(video_id, str):
+                continue
+
+            if not video_id.strip():
+                continue
+
+            if not isinstance(title, str) or not title.strip():
+                continue
+
+            if video_id in seen_ids:
+                continue
+
+            # Normalize radio metadata into the existing schema
+            normalized_item = {
+                **item,
+                "thumbnails": (
+                    item.get("thumbnails")
+                    or item.get("thumbnail")
+                    or []
+                ),
+                "duration": (
+                    item.get("duration")
+                    or item.get("length")
+                ),
+                "artists": item.get("artists") or [],
+            }
+
+            track = self._normalize(normalized_item)
+
+            if track is None:
+                continue
+
+            seen_ids.add(track.ref.track_id)
+
+            tracks.append(track)
+
+            if len(tracks) >= limit:
+                break
+
+        return tracks

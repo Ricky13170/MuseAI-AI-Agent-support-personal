@@ -1,15 +1,26 @@
-
-"""F001 - US001: Music Search API using YouTube Music."""
-
 import logging
-
 import requests
-from fastapi import APIRouter, HTTPException, Query
-from ytmusicapi.exceptions import YTMusicError
 
+from typing import Annotated, Protocol
+from fastapi import APIRouter, Depends, HTTPException
+from ytmusicapi.exceptions import YTMusicError
+from app.api.schemas.music_search import MusicSearchQueryParams
+from app.domain.search import FilteredSearchResult
 from app.domain.track import Track, TrackRef
 from app.providers.youtube_music import YouTubeMusicProvider
 from app.services.catalog import CatalogService
+from app.services.search_filters import SearchFilterService
+
+
+class TrackSearcher(Protocol):
+    """Contract expected from the US-001 search implementation."""
+
+    async def search(self, query: str) -> list[Track]:
+        ...
+
+
+def get_track_searcher() -> TrackSearcher:
+    return CatalogService(YouTubeMusicProvider())
 
 
 logger = logging.getLogger(__name__)
@@ -20,42 +31,27 @@ router = APIRouter(
 )
 
 
-@router.get(
-    "/search",
-    response_model=list[Track],
-)
+@router.get("/search", response_model=FilteredSearchResult)
+
 async def search_music(
-    q: str = Query(
-        min_length=1,
-        max_length=150,
-    ),
-):
-    # STEP 1: Validate search query
-    query = q.strip()
-
-    if not query:
-        raise HTTPException(
-            status_code=422,
-            detail="Enter a song, artist, or keyword first.",
-        )
-
-    # STEP 2: Initialize YouTube Music provider
-    provider = YouTubeMusicProvider()
-    catalog = CatalogService(provider)
-
-    # STEP 3: Execute search
+    query: MusicSearchQueryParams,
+    searcher: Annotated[
+        TrackSearcher,
+        Depends(get_track_searcher),
+    ],
+) -> FilteredSearchResult:
+    # STEP 1: Execute search
     try:
-        tracks = await catalog.search(query)
-        return tracks
+        tracks = await searcher.search(query.q)
 
-    # STEP 4: Handle provider timeout
+    # STEP 2: Handle provider timeout
     except requests.exceptions.Timeout as error:
         raise HTTPException(
             status_code=504,
             detail="Music provider timed out. Please try again.",
         ) from error
 
-    # STEP 5: Handle HTTP errors
+    # STEP 3: Handle HTTP errors
     except requests.exceptions.HTTPError as error:
         status = (
             error.response.status_code
@@ -74,14 +70,14 @@ async def search_music(
             detail="Music provider returned an error.",
         ) from error
 
-    # STEP 6: Handle network errors
+    # STEP 4: Handle network errors
     except requests.exceptions.RequestException as error:
         raise HTTPException(
             status_code=502,
             detail="Cannot connect to music provider.",
         ) from error
 
-    # STEP 7: Handle ytmusicapi errors
+    # STEP 5: Handle ytmusicapi errors
     except YTMusicError as error:
         logger.warning("YouTube Music error: %s", error)
 
@@ -89,6 +85,15 @@ async def search_music(
             status_code=502,
             detail="Music provider returned an error.",
         ) from error
+
+    filter_service = SearchFilterService()
+
+    return filter_service.apply(
+        tracks=tracks,
+        filters=query.to_filters(),
+    )
+
+
 # US004 - Resolve playback reference
 
 @router.get(
@@ -143,73 +148,4 @@ async def get_track_playback(track_id: str):
         raise HTTPException(
             status_code=502,
             detail="Music provider returned an error.",
-        ) from error
-
-
-# US006 - Related tracks for continuous playback
-
-@router.get(
-    "/tracks/{track_id}/related",
-    response_model=list[Track],
-)
-async def get_related_tracks(
-    track_id: str,
-    limit: int = Query(
-        default=10,
-        ge=1,
-        le=25,
-    ),
-):
-
-    if not track_id.strip():
-        raise HTTPException(
-            status_code=422,
-            detail="A valid track ID is required.",
-        )
-
-    try:
-        provider = YouTubeMusicProvider()
-
-        tracks = await provider.get_related_tracks(
-            track_id=track_id,
-            limit=limit,
-        )
-
-        return tracks
-
-    except requests.exceptions.Timeout as error:
-        raise HTTPException(
-            status_code=504,
-            detail="Music provider timed out.",
-        ) from error
-
-    except requests.exceptions.HTTPError as error:
-
-        status = (
-            error.response.status_code
-            if error.response is not None
-            else None
-        )
-
-        raise HTTPException(
-            status_code=503 if status in (403, 429) else 502,
-            detail="Music provider unavailable.",
-        ) from error
-
-    except requests.exceptions.RequestException as error:
-        raise HTTPException(
-            status_code=502,
-            detail="Cannot connect to music provider.",
-        ) from error
-
-    except YTMusicError as error:
-
-        logger.warning(
-            "Related tracks provider error: %s",
-            error,
-        )
-
-        raise HTTPException(
-            status_code=502,
-            detail="Unable to retrieve related tracks.",
         ) from error

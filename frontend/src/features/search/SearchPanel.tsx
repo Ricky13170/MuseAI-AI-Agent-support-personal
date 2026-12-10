@@ -1,50 +1,28 @@
+import { useEffect, useRef, useState } from 'react'
 import { TrackDetails } from './TrackDetails'
 import { TrackThumbnail } from '../../components/TrackThumbnail'
-import {
-    useEffect,
-    useRef,
-    useState,
-} from 'react'
-
 import { Icon } from '../../components/Icon'
-
+import { searchCatalog, searchCatalogFiltered, type Track } from '../../lib/api'
+import { SearchFilters } from './SearchFilters'
 import {
-    searchCatalog,
-    type Track,
-} from '../../lib/api'
+    EMPTY_SEARCH_FILTERS,
+    type SearchFilters as SearchFiltersType,
+    type FilteredSearchResult,
+} from '../../types/search'
 
-type SearchStatus =
-    | 'idle'
-    | 'loading'
-    | 'success'
-    | 'empty'
-    | 'error'
+type SearchStatus = 'idle' | 'loading' | 'success' | 'empty' | 'error'
 
 interface DiscoverProps {
     query: string
-
-    onPlay?: (
-        track: Track,
-        tracks: Track[]
-    ) => void
-
+    onPlay?: (track: Track, tracks: Track[]) => void
     onAddToQueue?: (track: Track) => void
-
     onPlayNext?: (track: Track) => void
 }
 
-function formatDuration(
-    seconds: number | null
-): string {
-
+function formatDuration(seconds: number | null): string {
     if (seconds === null) return '—'
-
     const minutes = Math.floor(seconds / 60)
-
-    const remainder = String(
-        seconds % 60
-    ).padStart(2, '0')
-
+    const remainder = String(seconds % 60).padStart(2, '0')
     return `${minutes}:${remainder}`
 }
 
@@ -68,6 +46,14 @@ export function Discover({
 
     const [error, setError] = useState('')
 
+    // US-003: draft selections and successfully applied filters are separate.
+    const [draftFilters, setDraftFilters] = useState<SearchFiltersType>({ ...EMPTY_SEARCH_FILTERS })
+    const [appliedFilters, setAppliedFilters] = useState<SearchFiltersType>({ ...EMPTY_SEARCH_FILTERS })
+    const [originalTracks, setOriginalTracks] = useState<Track[]>([])
+    const [filterResult, setFilterResult] = useState<FilteredSearchResult | null>(null)
+    const [filterLoading, setFilterLoading] = useState(false)
+    const [filterError, setFilterError] = useState('')
+
     const request =
         useRef<AbortController | null>(null)
 
@@ -82,11 +68,19 @@ export function Discover({
         setSelectedTrack(null)
 
         request.current?.abort()
+        request.current = null
 
         setValue(text)
         setTracks([])
         setError('')
         setStatus('idle')
+        setSearched('')
+        setOriginalTracks([])
+        setFilterResult(null)
+        setDraftFilters({ ...EMPTY_SEARCH_FILTERS })
+        setAppliedFilters({ ...EMPTY_SEARCH_FILTERS })
+        setFilterError('')
+        setFilterLoading(false)
     }
 
     async function search(input: string) {
@@ -96,15 +90,18 @@ export function Discover({
         const term = input.trim()
 
         request.current?.abort()
+        request.current = null
 
         if (!term) {
             setTracks([])
             setSearched('')
-
-            setError(
-                'Please enter a song, artist, or keyword.'
-            )
-
+            setOriginalTracks([])
+            setFilterResult(null)
+            setDraftFilters({ ...EMPTY_SEARCH_FILTERS })
+            setAppliedFilters({ ...EMPTY_SEARCH_FILTERS })
+            setFilterError('')
+            setFilterLoading(false)
+            setError('Please enter a song, artist, or keyword.')
             setStatus('error')
             return
         }
@@ -119,6 +116,12 @@ export function Discover({
         setTracks([])
         setError('')
         setStatus('loading')
+        setOriginalTracks([])
+        setFilterResult(null)
+        setDraftFilters({ ...EMPTY_SEARCH_FILTERS })
+        setAppliedFilters({ ...EMPTY_SEARCH_FILTERS })
+        setFilterError('')
+        setFilterLoading(false)
 
         try {
             const results = await searchCatalog(
@@ -129,6 +132,7 @@ export function Discover({
             if (controller.signal.aborted) return
 
             setTracks(results)
+            setOriginalTracks(results)
 
             setStatus(
                 results.length > 0
@@ -153,6 +157,88 @@ export function Discover({
             }
         }
     }
+
+
+    // Fetch the same query using optional filters.
+    async function handleApplyFilters(nextFilters: SearchFiltersType = draftFilters) {
+        if (!searched.trim()) return
+
+        request.current?.abort()
+        const controller = new AbortController()
+        request.current = controller
+
+        setSelectedTrack(null)
+        setFilterLoading(true)
+        setFilterError('')
+
+        try {
+            const result = await searchCatalogFiltered(
+                searched,
+                nextFilters,
+                controller.signal,
+            )
+            if (controller.signal.aborted || request.current !== controller) return
+
+            setTracks(result.tracks)
+            setFilterResult(result)
+            setDraftFilters({ ...nextFilters })
+            setAppliedFilters({ ...nextFilters })
+            setStatus(result.tracks.length > 0 ? 'success' : 'empty')
+        } catch (cause) {
+            if (controller.signal.aborted || request.current !== controller) return
+            // Preserve the previously displayed search results on failure.
+            setFilterError(
+                cause instanceof Error ? cause.message : 'Unable to apply search filters.',
+            )
+        } finally {
+            if (request.current === controller) {
+                request.current = null
+                setFilterLoading(false)
+            }
+        }
+    }
+
+    function handleClearFilters() {
+        const emptyFilters = { ...EMPTY_SEARCH_FILTERS }
+        setDraftFilters(emptyFilters)
+        setFilterError('')
+
+        if (!searched.trim()) {
+            setAppliedFilters(emptyFilters)
+            setFilterResult(null)
+            return
+        }
+        const hasAppliedFilters = Object.values(appliedFilters).some(
+            (value) => value !== null,
+        )
+        if (!hasAppliedFilters) {
+            request.current?.abort()
+            request.current = null
+            setFilterLoading(false)
+            setTracks(originalTracks)
+            setFilterResult(null)
+            setStatus(originalTracks.length ? 'success' : 'empty')
+            return
+        }
+
+        void handleApplyFilters(emptyFilters)
+    }
+
+    const availableArtists = Array.from(new Set([
+        ...originalTracks.flatMap((track) => track.artists),
+        ...(filterResult?.available_artists ?? []),
+    ])).sort((a, b) => a.localeCompare(b))
+
+    const availableVersions = Array.from(new Set([
+        ...originalTracks.map((track) => track.version).filter(
+            (version): version is string => typeof version === 'string' && version.length > 0,
+        ),
+        ...(filterResult?.available_versions ?? []),
+    ])).sort((a, b) => a.localeCompare(b))
+
+    const hasAppliedFilters = Object.values(appliedFilters).some(
+        (value) => value !== null,
+    )
 
     return (
         <div className="discover">
@@ -213,6 +299,45 @@ export function Discover({
                 </button>
 
             </form>
+
+            {/* FILTERS – visible after an initial search */}
+            {searched && (status === 'success' || status === 'empty') && (
+                <>
+                    <SearchFilters
+                        filters={draftFilters}
+                        availableArtists={availableArtists}
+                        availableVersions={availableVersions}
+                        onChange={setDraftFilters}
+                        onApply={() => void handleApplyFilters()}
+                        onClear={handleClearFilters}
+                        isLoading={filterLoading}
+                    />
+
+                    {filterError && (
+                        <div className="notice" role="alert">
+                            <Icon name="info" size={20} />
+                            <div>
+                                <strong>Unable to apply filters</strong>
+                                <p>{filterError}</p>
+                            </div>
+                        </div>
+                    )}
+
+                    {filterResult && (
+                        <div className="search-filter-summary" role="status" aria-live="polite">
+                            Showing {filterResult.matched_count} of{' '}
+                            {filterResult.candidate_count} retrieved tracks.
+                        </div>
+                    )}
+
+                    {filterResult?.warnings.map((warning, index) => (
+                        <div className="notice" role="status" key={`${index}-${warning}`}>
+                            <Icon name="info" size={20} />
+                            <p>{warning}</p>
+                        </div>
+                    ))}
+                </>
+            )}
 
             {/* ERROR STATE */}
 
@@ -285,13 +410,17 @@ export function Discover({
                         size={40}
                     />
 
-                    <h3>No tracks found</h3>
-
-                    <p>
-                        No matching tracks for "{searched}".
-                        Try another keyword.
-                    </p>
-
+                    {filterResult && hasAppliedFilters && filterResult.candidate_count > 0 ? (
+                        <>
+                            <h3>No tracks match your filters</h3>
+                            <p>Try adjusting or clearing your filters to see more results.</p>
+                        </>
+                    ) : (
+                        <>
+                            <h3>No tracks found</h3>
+                            <p>No matching tracks for "{searched}". Try another keyword.</p>
+                        </>
+                    )}
                 </div>
             )}
 

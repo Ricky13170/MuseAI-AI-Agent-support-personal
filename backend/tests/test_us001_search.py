@@ -63,7 +63,10 @@ def test_ac3_empty_results(mock_catalog):
     )
 
     assert response.status_code == 200
-    assert response.json() == []
+    payload = response.json()
+    assert payload["tracks"] == []
+    assert payload["candidate_count"] == 0
+    assert payload["matched_count"] == 0
 
     mock_catalog.search.assert_awaited_once_with(
         "unknown music"

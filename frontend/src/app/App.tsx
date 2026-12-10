@@ -1,3 +1,4 @@
+
 import {
   useEffect,
   useRef,
@@ -12,6 +13,7 @@ import {
 import { usePlayer } from '../hooks/usePlayer'
 import { useQueue } from '../hooks/useQueue'
 import { useStored } from '../hooks/useStored'
+import { useAutoplay } from '../hooks/useAutoplay'
 
 import {
   getHealth,
@@ -75,6 +77,7 @@ export function App() {
     updateStatus,
     handlePlayerError,
     updateProgress,
+    isCurrentRequest,
   } = usePlayer()
 
   const controllerRef =
@@ -101,10 +104,49 @@ export function App() {
      QUEUE STATE
   ========================================= */
 
+
   const playbackQueue = useQueue()
 
   const [queueOpen, setQueueOpen] =
     useState(false)
+
+
+  /* =========================================
+     US006 - AUTOPLAY ENGINE
+  ========================================= */
+
+  const autoplay = useAutoplay(
+    playerState,
+    playbackQueue.upcomingTracks
+  )
+
+
+  /* =========================================
+     US006 - PLAYBACK TRANSITION GUARDS
+  ========================================= */
+
+  const playbackEpochRef = useRef(0)
+
+  const pendingAdvanceRef =
+    useRef<object | null>(null)
+
+  const handledEndedRef =
+    useRef<number | null>(null)
+
+  const canAdvancePlayback =
+
+    playerState.status !== 'resolving' &&
+    playerState.status !== 'loading' &&
+
+    (
+      playbackQueue.canNext ||
+
+      (
+        autoplay.enabled &&
+        playerState.track !== null
+      )
+    )
+
 
 
   /* =========================================
@@ -483,13 +525,23 @@ export function App() {
     )
 
 
+
   /* =========================================
      PLAYBACK AND QUEUE CONTROLLER
   ========================================= */
 
+
   // Execute playback for a selected track.
 
   function executePlayback(track: Track) {
+
+    // Invalidate any unfinished transition.
+
+    playbackEpochRef.current += 1
+
+    pendingAdvanceRef.current = null
+
+    autoplay.cancelRequest()
 
     controllerRef.current = null
 
@@ -550,9 +602,33 @@ export function App() {
   }
 
 
-  // Play / Pause.
+  /* =========================================
+     PLAY / PAUSE / REPLAY
+  ========================================= */
 
   function togglePlayback() {
+
+    // Replay creates a new playback generation.
+
+    if (
+      playerState.status === 'ended' &&
+      playerState.track
+    ) {
+
+      if (
+        !isCurrentRequest(
+          playerState.requestId
+        )
+      ) {
+        return
+      }
+
+      executePlayback(
+        playerState.track
+      )
+
+      return
+    }
 
     const controller =
       controllerRef.current
@@ -568,8 +644,7 @@ export function App() {
 
     } else if (
       playerState.status === 'paused' ||
-      playerState.status === 'ready' ||
-      playerState.status === 'ended'
+      playerState.status === 'ready'
     ) {
 
       controller.playVideo()
@@ -577,7 +652,9 @@ export function App() {
   }
 
 
-  // Previous track.
+  /* =========================================
+     PREVIOUS TRACK
+  ========================================= */
 
   function playPrevious() {
 
@@ -591,18 +668,248 @@ export function App() {
   }
 
 
-  // Next track.
+  /* =========================================
+     US006 - CONTINUOUS PLAYBACK
+  ========================================= */
+
+  async function advancePlayback(
+    expectedRequestId: number
+  ): Promise<void> {
+
+    // Prevent stale playback events.
+
+    if (
+      playerState.track &&
+
+      !isCurrentRequest(
+        expectedRequestId
+      )
+    ) {
+      return
+    }
+
+
+    // Avoid accidental skips while loading.
+
+    if (
+      playerState.status === 'resolving' ||
+      playerState.status === 'loading'
+    ) {
+      return
+    }
+
+
+    // Prevent concurrent Next / ENDED operations.
+
+    if (pendingAdvanceRef.current) {
+      return
+    }
+
+    const transition = {}
+
+    pendingAdvanceRef.current =
+      transition
+
+    const epoch =
+      playbackEpochRef.current
+
+
+    try {
+
+      /* =====================================
+         STEP 1 - MANUAL QUEUE FIRST
+      ===================================== */
+
+      const manualTrack =
+        playbackQueue.next()
+
+      if (manualTrack) {
+
+        executePlayback(manualTrack)
+
+        return
+      }
+
+
+      /* =====================================
+         STEP 2 - AUTOPLAY AVAILABILITY
+      ===================================== */
+
+      if (
+        !autoplay.enabled ||
+        !playerState.track
+      ) {
+        return
+      }
+
+
+      /* =====================================
+         STEP 3 - GET RELATED TRACK
+      ===================================== */
+
+      const candidate =
+        await autoplay.getNextTrack(
+          expectedRequestId
+        )
+
+
+      /* =====================================
+         STEP 4 - REJECT STALE TRANSITIONS
+      ===================================== */
+
+      if (
+        pendingAdvanceRef.current !== transition ||
+
+        playbackEpochRef.current !== epoch ||
+
+        !isCurrentRequest(
+          expectedRequestId
+        )
+      ) {
+        return
+      }
+
+
+      /* =====================================
+         STEP 5 - RECHECK MANUAL QUEUE
+
+         The user may have added tracks
+         while the related request was running.
+      ===================================== */
+
+      const latestManualTrack =
+        playbackQueue.next()
+
+      if (latestManualTrack) {
+
+        executePlayback(
+          latestManualTrack
+        )
+
+        return
+      }
+
+
+      /* =====================================
+         STEP 6 - VALIDATE RELATED CANDIDATE
+      ===================================== */
+
+      if (!candidate) {
+        return
+      }
+
+      if (
+        !autoplay.isCandidateCurrent(
+          candidate,
+          expectedRequestId
+        )
+      ) {
+        return
+      }
+
+
+      /* =====================================
+         STEP 7 - ATOMIC APPEND AND SELECT
+      ===================================== */
+
+      const selected =
+        playbackQueue.appendAutoplayTrack(
+          candidate
+        )
+
+      if (!selected) {
+        return
+      }
+
+
+      /* =====================================
+         STEP 8 - EXECUTE VERIFIED PLAYBACK
+      ===================================== */
+
+      executePlayback(selected)
+
+    } finally {
+
+      if (
+        pendingAdvanceRef.current ===
+        transition
+      ) {
+
+        pendingAdvanceRef.current = null
+      }
+    }
+  }
+
+
+  /* =========================================
+     NEXT TRACK BUTTON
+  ========================================= */
 
   function playNext() {
 
-    const track =
-      playbackQueue.next()
+    // Consume the ended event if Next
+    // was clicked before the effect ran.
 
-    if (track) {
+    if (playerState.status === 'ended') {
 
-      executePlayback(track)
+      handledEndedRef.current =
+        playerState.requestId
     }
+
+    void advancePlayback(
+      playerState.requestId
+    )
   }
+
+
+  /* =========================================
+     US006 - AUTOMATIC TRACK END HANDLER
+  ========================================= */
+
+  useEffect(() => {
+
+    if (
+      playerState.status !== 'ended' ||
+      !playerState.track
+    ) {
+      return
+    }
+
+    const id = playerState.requestId
+
+    if (
+      !isCurrentRequest(id) ||
+
+      handledEndedRef.current === id
+    ) {
+      return
+    }
+
+    // Each playback request can automatically
+    // advance at most once.
+
+    handledEndedRef.current = id
+
+    void advancePlayback(id)
+
+  })
+
+
+  /* =========================================
+     US006 - TRANSITION CLEANUP
+  ========================================= */
+
+  useEffect(() => {
+
+    return () => {
+
+      playbackEpochRef.current += 1
+
+      pendingAdvanceRef.current = null
+    }
+
+  }, [])
+
 
   /* =========================================
      VOLUME CONTROL
@@ -1221,10 +1528,11 @@ export function App() {
         onNext={playNext}
         onSeek={seekPlayback}
         canPrevious={playbackQueue.canPrevious}
-        canNext={playbackQueue.canNext}
+        canNext={canAdvancePlayback}
         volume={volume}
         onVolumeChange={changeVolume}
       />
+
 
 
       {/* PLAY QUEUE */}
@@ -1234,30 +1542,63 @@ export function App() {
           onClose={() =>
             setQueueOpen(false)
           }
+
           state={playerState}
+
           upcomingTracks={
             playbackQueue.upcomingTracks
           }
+
           currentIndex={
             playbackQueue.currentIndex
           }
+
           onTogglePlayback={
             togglePlayback
           }
+
           onSelectTrack={
             playQueueTrack
           }
+
           onRemoveTrack={
             playbackQueue.removeTrack
           }
+
           onMoveTrack={
             playbackQueue.moveTrack
           }
+
           onClearQueue={
             playbackQueue.clearQueue
           }
+
+          autoplayEnabled={
+            autoplay.enabled
+          }
+
+          autoplayTracks={
+            autoplay.tracks
+          }
+
+          autoplayStatus={
+            autoplay.status
+          }
+
+          autoplayError={
+            autoplay.error
+          }
+
+          onAutoplayChange={
+            autoplay.setEnabled
+          }
+
+          onAutoplayRetry={() => {
+            void autoplay.retry()
+          }}
         />
       )}
+
 
     </div>
   )

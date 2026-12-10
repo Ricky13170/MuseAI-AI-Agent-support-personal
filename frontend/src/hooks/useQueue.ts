@@ -1,10 +1,13 @@
-import { useState } from 'react'
+
+import { useRef, useState } from 'react'
 import type { Track } from '../lib/api'
+
 
 interface QueueState {
     tracks: Track[]
     currentIndex: number
 }
+
 
 function sameTrack(a: Track, b: Track): boolean {
     return (
@@ -13,11 +16,28 @@ function sameTrack(a: Track, b: Track): boolean {
     )
 }
 
+
 export function useQueue() {
+
     const [state, setState] = useState<QueueState>({
         tracks: [],
         currentIndex: -1,
     })
+
+    const stateRef = useRef<QueueState>(state)
+
+
+    /* =========================================
+       ATOMIC QUEUE STATE
+    ========================================= */
+
+    function commit(next: QueueState) {
+
+        stateRef.current = next
+
+        setState(next)
+    }
+
 
     const { tracks, currentIndex } = state
 
@@ -27,12 +47,17 @@ export function useQueue() {
     const upcomingTracks =
         tracks.slice(currentIndex + 1)
 
-    const canPrevious = currentIndex > 0
+    const canPrevious =
+        currentIndex > 0
 
     const canNext =
         currentIndex < tracks.length - 1
 
-    // Start a playback list from search results
+
+    /* =========================================
+       START PLAYBACK QUEUE
+    ========================================= */
+
     function startQueue(
         selectedTrack: Track,
         sourceTracks: Track[]
@@ -41,6 +66,7 @@ export function useQueue() {
         const uniqueTracks: Track[] = []
 
         for (const track of sourceTracks) {
+
             if (
                 !uniqueTracks.some(
                     item => sameTrack(item, track)
@@ -55,11 +81,13 @@ export function useQueue() {
         )
 
         if (index < 0) {
+
             uniqueTracks.unshift(selectedTrack)
+
             index = 0
         }
 
-        setState({
+        commit({
             tracks: uniqueTracks,
             currentIndex: index,
         })
@@ -67,129 +95,274 @@ export function useQueue() {
         return uniqueTracks[index]
     }
 
-    // Select a track
-    function selectTrack(index: number): Track | null {
-        const track = tracks[index]
 
-        if (!track) return null
+    /* =========================================
+       SELECT TRACK
+    ========================================= */
 
-        setState(previous => ({
-            ...previous,
+    function selectTrack(
+        index: number
+    ): Track | null {
+
+        const current = stateRef.current
+
+        if (
+            !Number.isInteger(index) ||
+            index < 0 ||
+            index >= current.tracks.length
+        ) {
+            return null
+        }
+
+        const track = current.tracks[index]
+
+        commit({
+            ...current,
             currentIndex: index,
-        }))
+        })
 
         return track
     }
 
-    // Previous track
+
+    /* =========================================
+       PREVIOUS / NEXT
+    ========================================= */
+
     function previous(): Track | null {
-        if (!canPrevious) return null
 
-        return selectTrack(currentIndex - 1)
+        const current = stateRef.current
+
+        if (current.currentIndex <= 0) {
+            return null
+        }
+
+        return selectTrack(
+            current.currentIndex - 1
+        )
     }
 
-    // Next track
+
     function next(): Track | null {
-        if (!canNext) return null
 
-        return selectTrack(currentIndex + 1)
+        const current = stateRef.current
+
+        if (
+            current.currentIndex >=
+            current.tracks.length - 1
+        ) {
+            return null
+        }
+
+        return selectTrack(
+            current.currentIndex + 1
+        )
     }
 
-    // Add to end of queue
+
+    /* =========================================
+       ADD TO MANUAL QUEUE
+    ========================================= */
+
     function addToQueue(track: Track) {
-        setState(previous => ({
-            ...previous,
+
+        const current = stateRef.current
+
+        commit({
+            ...current,
             tracks: [
-                ...previous.tracks,
+                ...current.tracks,
                 track,
             ],
-        }))
+        })
     }
 
-    // Insert immediately after current track
+
+    /* =========================================
+       PLAY NEXT
+    ========================================= */
+
     function playNext(track: Track) {
-        setState(previous => {
-            const updated = [...previous.tracks]
 
-            updated.splice(
-                previous.currentIndex + 1,
-                0,
-                track
-            )
+        const current = stateRef.current
 
-            return {
-                ...previous,
-                tracks: updated,
-            }
+        const updated = [
+            ...current.tracks,
+        ]
+
+        updated.splice(
+            current.currentIndex + 1,
+            0,
+            track
+        )
+
+        commit({
+            ...current,
+            tracks: updated,
         })
     }
 
-    // Remove upcoming track
+
+    /* =========================================
+       REMOVE UPCOMING TRACK
+    ========================================= */
+
     function removeTrack(index: number) {
-        setState(previous => {
-            if (
-                index <= previous.currentIndex ||
-                index >= previous.tracks.length
-            ) {
-                return previous
-            }
 
-            return {
-                ...previous,
-                tracks: previous.tracks.filter(
-                    (_, i) => i !== index
-                ),
-            }
+        const current = stateRef.current
+
+        if (
+            !Number.isInteger(index) ||
+            index <= current.currentIndex ||
+            index >= current.tracks.length
+        ) {
+            return
+        }
+
+        commit({
+            ...current,
+
+            tracks: current.tracks.filter(
+                (_, i) => i !== index
+            ),
         })
     }
 
-    // Reorder upcoming tracks
+
+    /* =========================================
+       REORDER UPCOMING TRACKS
+    ========================================= */
+
     function moveTrack(
         fromIndex: number,
         toIndex: number
     ) {
-        setState(previous => {
-            if (
-                fromIndex <= previous.currentIndex ||
-                toIndex <= previous.currentIndex ||
-                fromIndex >= previous.tracks.length ||
-                toIndex >= previous.tracks.length
-            ) {
-                return previous
-            }
 
-            const updated = [...previous.tracks]
+        const current = stateRef.current
 
-            const [track] = updated.splice(
-                fromIndex,
-                1
-            )
+        if (
+            !Number.isInteger(fromIndex) ||
+            !Number.isInteger(toIndex) ||
 
-            updated.splice(
-                toIndex,
-                0,
-                track
-            )
+            fromIndex <= current.currentIndex ||
+            toIndex <= current.currentIndex ||
 
-            return {
-                ...previous,
-                tracks: updated,
-            }
+            fromIndex >= current.tracks.length ||
+            toIndex >= current.tracks.length
+        ) {
+            return
+        }
+
+        const updated = [
+            ...current.tracks,
+        ]
+
+        const [track] = updated.splice(
+            fromIndex,
+            1
+        )
+
+        updated.splice(
+            toIndex,
+            0,
+            track
+        )
+
+        commit({
+            ...current,
+            tracks: updated,
         })
     }
 
-    // Clear upcoming tracks only
+
+    /* =========================================
+       CLEAR UPCOMING TRACKS
+    ========================================= */
+
     function clearQueue() {
-        setState(previous => ({
-            ...previous,
-            tracks: previous.tracks.slice(
+
+        const current = stateRef.current
+
+        commit({
+            ...current,
+
+            tracks: current.tracks.slice(
                 0,
-                previous.currentIndex + 1
+                current.currentIndex + 1
             ),
-        }))
+        })
     }
 
+
+    /* =========================================
+       US006 - CHECK MANUAL QUEUE
+    ========================================= */
+
+    function hasUpcomingTracks(): boolean {
+
+        const current = stateRef.current
+
+        return (
+            current.currentIndex <
+            current.tracks.length - 1
+        )
+    }
+
+
+    /* =========================================
+       US006 - APPEND AND SELECT AUTOPLAY TRACK
+    ========================================= */
+
+    function appendAutoplayTrack(
+        track: Track
+    ): Track | null {
+
+        const current = stateRef.current
+
+        // Never override an upcoming manual track.
+
+        if (hasUpcomingTracks()) {
+            return null
+        }
+
+        if (current.currentIndex < 0) {
+            return null
+        }
+
+        const activeTrack =
+            current.tracks[current.currentIndex]
+
+        // Prevent immediate repetition.
+
+        if (
+            activeTrack &&
+            sameTrack(activeTrack, track)
+        ) {
+            return null
+        }
+
+        const updated = [
+            ...current.tracks,
+            track,
+        ]
+
+        commit({
+            tracks: updated,
+
+            currentIndex:
+                updated.length - 1,
+        })
+
+        return track
+    }
+
+
+    /* =========================================
+       PUBLIC API
+    ========================================= */
+
     return {
+
         tracks,
         currentTrack,
         currentIndex,
@@ -200,6 +373,7 @@ export function useQueue() {
 
         startQueue,
         selectTrack,
+
         previous,
         next,
 
@@ -208,5 +382,10 @@ export function useQueue() {
         removeTrack,
         moveTrack,
         clearQueue,
+
+        // US006
+
+        hasUpcomingTracks,
+        appendAutoplayTrack,
     }
 }

@@ -506,3 +506,568 @@
         transition: none !important;
     }
 }
+
+/* =========================================
+   US006 - AUTOPLAY LIQUID GLASS
+========================================= */
+
+.muse-autoplay-section {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-width: 0;
+    gap: 16px;
+    margin-top: 14px;
+    padding-top: 18px;
+
+    border-top: 1px solid rgba(180, 160, 220, 0.12);
+}
+
+
+/* AUTOPLAY GLASS CARD */
+
+.muse-autoplay-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 13px;
+    border-radius: 20px;
+
+    background: linear-gradient(135deg,
+            rgba(190, 165, 255, 0.10),
+            rgba(150, 120, 220, 0.025));
+
+    border: 1px solid rgba(205, 185, 255, 0.15);
+
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 6px 20px rgba(0, 0, 0, 0.05);
+
+    transition:
+        background 300ms ease,
+        border-color 300ms ease,
+        box-shadow 300ms ease;
+}
+
+.muse-autoplay-card:has(.is-enabled) {
+    border-color: rgba(192, 158, 255, 0.28);
+
+    background: linear-gradient(135deg,
+            rgba(192, 158, 255, 0.14),
+            rgba(150, 120, 220, 0.035));
+}
+
+
+/* INFINITY ICON */
+
+.muse-autoplay-icon {
+    display: grid;
+    place-items: center;
+
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+
+    border-radius: 12px;
+
+    background: rgba(173, 135, 245, 0.12);
+    border: 1px solid rgba(205, 180, 255, 0.12);
+
+    color: var(--purple, #c5aaff);
+
+    font-size: 28px;
+    line-height: 1;
+}
+
+
+/* AUTOPLAY INFORMATION */
+
+.muse-autoplay-info {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+}
+
+.muse-autoplay-info strong {
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--text, inherit);
+}
+
+.muse-autoplay-info small {
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--muted, #9992a8);
+}
+
+
+/* =========================================
+   IOS LIQUID GLASS TOGGLE
+========================================= */
+
+.muse-autoplay-toggle {
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+
+    flex: 0 0 48px;
+
+    width: 48px;
+    height: 28px;
+
+    padding: 0;
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+
+    background: rgba(140, 130, 160, 0.25);
+
+    box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+    cursor: pointer;
+
+    transition:
+        background 300ms ease,
+        border-color 300ms ease,
+        box-shadow 300ms ease,
+        transform 180ms ease;
+}
+
+.muse-autoplay-toggle.is-enabled {
+    background: linear-gradient(135deg,
+            rgba(196, 162, 255, 0.95),
+            rgba(130, 90, 210, 0.88));
+
+    border-color: rgba(228, 210, 255, 0.42);
+
+    box-shadow:
+        0 0 16px rgba(161, 116, 240, 0.25),
+        inset 0 1px 2px rgba(255, 255, 255, 0.28);
+}
+
+.muse-autoplay-thumb {
+    position: absolute;
+
+    top: 3px;
+    left: 3px;
+
+    width: 20px;
+    height: 20px;
+
+    border-radius: 50%;
+
+    background: linear-gradient(150deg,
+            #ffffff,
+            #ece7f5);
+
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+    pointer-events: none;
+
+    transition:
+        transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.muse-autoplay-toggle.is-enabled .muse-autoplay-thumb {
+    transform: translateX(20px);
+}
+
+.muse-autoplay-toggle:hover {
+    filter: brightness(1.12);
+}
+
+.muse-autoplay-toggle:active {
+    transform: scale(0.93);
+}
+
+.muse-autoplay-toggle:focus-visible {
+    outline: 2px solid #c5aaff;
+    outline-offset: 4px;
+}
+
+
+/* =========================================
+   RELATED TRACKS
+========================================= */
+
+.muse-autoplay-content {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 12px;
+
+    animation:
+        muse-autoplay-enter 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.muse-autoplay-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+    padding: 2px 1px;
+}
+
+.muse-autoplay-count {
+    color: var(--muted, #9992a8);
+    font-size: 10px;
+}
+
+.muse-autoplay-tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.muse-autoplay-row {
+    flex-shrink: 0;
+    min-width: 0;
+
+    background: rgba(173, 135, 245, 0.035);
+    border-color: rgba(173, 135, 245, 0.07);
+
+    cursor: default;
+
+    animation:
+        muse-autoplay-enter 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+
+    transition:
+        background 200ms ease,
+        border-color 200ms ease,
+        transform 200ms ease;
+}
+
+.muse-autoplay-row:hover {
+    background: rgba(173, 135, 245, 0.08);
+    border-color: rgba(173, 135, 245, 0.15);
+}
+
+.muse-autoplay-row .muse-queue-track-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.muse-autoplay-track-label {
+    flex-shrink: 0;
+
+    padding: 5px 7px;
+
+    border-radius: 7px;
+
+    background: rgba(173, 135, 245, 0.08);
+
+    color: var(--purple, #c5aaff);
+
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   EMPTY / IDLE / ERROR
+========================================= */
+
+.muse-autoplay-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 8px;
+    padding: 16px 12px;
+
+    text-align: center;
+
+    color: var(--muted, #9992a8);
+
+    border-radius: 14px;
+    background: rgba(173, 135, 245, 0.035);
+}
+
+.muse-autoplay-message strong {
+    color: var(--text, inherit);
+    font-size: 12px;
+}
+
+.muse-autoplay-message p {
+    margin: 0;
+
+    max-width: 250px;
+
+    font-size: 11px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.muse-autoplay-message.is-error {
+    border: 1px solid rgba(248, 113, 113, 0.15);
+}
+
+.muse-autoplay-retry {
+    padding: 7px 14px;
+
+    border: 1px solid rgba(190, 160, 255, 0.20);
+    border-radius: 10px;
+
+    background: rgba(173, 135, 245, 0.08);
+    color: var(--purple, #c5aaff);
+
+    font-size: 11px;
+
+    cursor: pointer;
+
+    transition:
+        background 200ms ease,
+        transform 180ms ease;
+}
+
+.muse-autoplay-retry:hover {
+    background: rgba(173, 135, 245, 0.18);
+}
+
+.muse-autoplay-retry:active {
+    transform: scale(0.95);
+}
+
+
+/* =========================================
+   SKELETON LOADING
+========================================= */
+
+.muse-autoplay-loading {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.muse-autoplay-loading>small {
+    padding: 4px;
+
+    text-align: center;
+
+    color: var(--muted, #9992a8);
+    font-size: 10px;
+}
+
+.muse-autoplay-skeleton {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 9px;
+    border-radius: 13px;
+
+    background: rgba(173, 135, 245, 0.035);
+
+    animation:
+        muse-autoplay-pulse 1.5s ease-in-out infinite;
+}
+
+.muse-autoplay-section .skeleton-artwork {
+    flex: 0 0 44px;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: 11px;
+
+    background: rgba(173, 135, 245, 0.15);
+}
+
+.muse-autoplay-section .skeleton-info {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    gap: 9px;
+}
+
+.muse-autoplay-section .skeleton-title,
+.muse-autoplay-section .skeleton-artist {
+    display: block;
+    border-radius: 999px;
+    background: rgba(173, 135, 245, 0.15);
+}
+
+.muse-autoplay-section .skeleton-title {
+    width: 75%;
+    height: 9px;
+}
+
+.muse-autoplay-section .skeleton-artist {
+    width: 45%;
+    height: 7px;
+}
+
+
+/* =========================================
+   COMPACT EMPTY QUEUE
+========================================= */
+
+.muse-queue-list>.muse-queue-empty {
+    flex: 0 0 auto;
+
+    min-height: 0;
+    height: auto;
+
+    gap: 8px;
+    padding: 18px 12px;
+}
+
+.muse-queue-empty .empty-icon {
+    display: none;
+}
+
+.muse-queue-empty h3 {
+    margin: 0;
+    font-size: 13px;
+}
+
+.muse-queue-empty p {
+    margin: 0;
+    font-size: 11px;
+}
+
+.muse-queue-list>.muse-queue-row {
+    flex-shrink: 0;
+}
+
+
+/* =========================================
+   GLASS SCROLLBAR
+========================================= */
+
+.muse-queue-list {
+    min-height: 0;
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+    scrollbar-color:
+        rgba(173, 135, 245, 0.25) transparent;
+}
+
+.muse-queue-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.muse-queue-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.muse-queue-list::-webkit-scrollbar-thumb {
+    background: rgba(173, 135, 245, 0.25);
+    border-radius: 999px;
+}
+
+.muse-queue-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(173, 135, 245, 0.45);
+}
+
+.muse-queue-list::-webkit-scrollbar-button {
+    display: none;
+}
+
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes muse-autoplay-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes muse-autoplay-pulse {
+
+    0%,
+    100% {
+        opacity: 0.5;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+
+/* =========================================
+   LIGHT MODE
+========================================= */
+
+[data-theme='light'] .muse-autoplay-card {
+    background: linear-gradient(135deg,
+            rgba(160, 125, 220, 0.09),
+            rgba(255, 255, 255, 0.20));
+
+    border-color: rgba(150, 120, 200, 0.20);
+
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 4px 14px rgba(70, 45, 110, 0.04);
+}
+
+[data-theme='light'] .muse-autoplay-toggle:not(.is-enabled) {
+    background: rgba(100, 80, 140, 0.15);
+    border-color: rgba(100, 80, 140, 0.13);
+}
+
+[data-theme='light'] .muse-autoplay-icon,
+[data-theme='light'] .muse-autoplay-track-label,
+[data-theme='light'] .muse-autoplay-retry {
+    color: #7955b5;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 480px) {
+    .muse-autoplay-card {
+        padding: 11px;
+        gap: 9px;
+    }
+
+    .muse-autoplay-section {
+        gap: 12px;
+        margin-top: 12px;
+        padding-top: 14px;
+    }
+
+    .muse-autoplay-track-label {
+        padding: 3px 5px;
+        font-size: 8px;
+    }
+}
+
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .muse-autoplay-section,
+    .muse-autoplay-section * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

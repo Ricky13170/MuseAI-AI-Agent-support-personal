@@ -184,5 +184,9 @@ export function usePlayer() {
         handlePlayerError,
         updateProgress,
         resetProgress,
+
+        // US006 - Validate the active playback request
+        isCurrentRequest: (id: number) =>
+            id === requestId.current,
     }
 }

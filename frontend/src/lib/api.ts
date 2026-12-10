@@ -1,4 +1,3 @@
-
 export type HealthResponse = {
     status: string
     app: string
@@ -114,4 +113,21 @@ export async function getTrackPlayback(
     )
 
     return handle<Track>(response)
+}
+
+// F002 - US006: Retrieve related tracks
+
+export async function getRelatedTracks(
+    trackId: string,
+    limit: number = 10,
+    signal?: AbortSignal
+): Promise<Track[]> {
+
+    const response = await fetch(
+        `/api/music/tracks/${encodeURIComponent(trackId)}` +
+        `/related?limit=${encodeURIComponent(limit)}`,
+        { signal }
+    )
+
+    return handle<Track[]>(response)
 }

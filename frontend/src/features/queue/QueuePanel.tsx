@@ -7,13 +7,15 @@ import {
 import { createPortal } from 'react-dom'
 import { Icon } from '../../components/Icon'
 import { TrackThumbnail } from '../../components/TrackThumbnail'
-
+import type { AutoplayStatus } from '../../hooks/useAutoplay'
 import type { Track } from '../../lib/api'
 import type { PlayerState } from '../../types/player'
 
 import './queue.css'
 
+
 interface QueueProps {
+
     onClose: () => void
 
     state: PlayerState
@@ -22,6 +24,7 @@ interface QueueProps {
     currentIndex: number
 
     onTogglePlayback: () => void
+
     onSelectTrack: (index: number) => void
 
     onRemoveTrack: (index: number) => void
@@ -32,7 +35,23 @@ interface QueueProps {
     ) => void
 
     onClearQueue: () => void
+
+
+    /* US006 - AUTOPLAY */
+
+    autoplayEnabled: boolean
+
+    autoplayTracks: Track[]
+
+    autoplayStatus: AutoplayStatus
+
+    autoplayError: string | null
+
+    onAutoplayChange: (enabled: boolean) => void
+
+    onAutoplayRetry: () => void
 }
+
 
 function formatDuration(
     seconds: number | null
@@ -82,7 +101,18 @@ export function Queue({
     onRemoveTrack,
     onMoveTrack,
     onClearQueue,
+
+    // US006 - Autoplay
+
+    autoplayEnabled,
+    autoplayTracks,
+    autoplayStatus,
+    autoplayError,
+    onAutoplayChange,
+    onAutoplayRetry,
+
 }: QueueProps) {
+
 
     const [closing, setClosing] =
         useState(false)
@@ -389,7 +419,9 @@ export function Queue({
                             <h3>Your queue is empty</h3>
 
                             <p>
-                                Add more tracks to keep listening.
+                                {autoplayEnabled && state.track
+                                    ? 'Autoplay will keep your music going.'
+                                    : 'Add more tracks to keep listening.'}
                             </p>
 
                         </div>
@@ -522,6 +554,90 @@ export function Queue({
                         })
 
                     )}
+
+                    {/* US006 - AUTOPLAY */}
+                    <section className="muse-autoplay-section" aria-label="Autoplay">
+                        <div className="muse-autoplay-card">
+                            <div className="muse-autoplay-icon" aria-hidden="true">∞</div>
+                            <div className="muse-autoplay-info">
+                                <strong>Autoplay</strong>
+                                <small>Keep playing similar music</small>
+                            </div>
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-label="Autoplay"
+                                aria-checked={autoplayEnabled}
+                                className={`muse-autoplay-toggle ${autoplayEnabled ? 'is-enabled' : ''}`}
+                                onClick={() => onAutoplayChange(!autoplayEnabled)}
+                            >
+                                <span className="muse-autoplay-thumb" />
+                            </button>
+                        </div>
+                        {autoplayEnabled && (
+                            <div className="muse-autoplay-content">
+                                <div className="muse-autoplay-header">
+                                    <span className="eyebrow">RELATED TRACKS</span>
+                                    {autoplayStatus === 'ready' && upcomingTracks.length === 0 && (
+                                        <span className="muse-autoplay-count">{autoplayTracks.length} tracks</span>
+                                    )}
+                                </div>
+                                {!state.track ? (
+                                    <div className="muse-autoplay-message">
+                                        <Icon name="music" size={22} />
+                                        <p>Play a track to discover related music.</p>
+                                    </div>
+                                ) : upcomingTracks.length > 0 ? (
+                                    <div className="muse-autoplay-message">
+                                        <Icon name="list" size={22} />
+                                        <p>Related music will appear when your queue ends.</p>
+                                    </div>
+                                ) : autoplayStatus === 'loading' ? (
+                                    <div className="muse-autoplay-loading" role="status">
+                                        {[0, 1, 2].map(index => (
+                                            <div key={index} className="muse-autoplay-skeleton" style={{ animationDelay: `${index * 100}ms` }} aria-hidden="true">
+                                                <span className="skeleton-artwork" />
+                                                <div className="skeleton-info">
+                                                    <span className="skeleton-title" />
+                                                    <span className="skeleton-artist" />
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <small>Finding related music...</small>
+                                    </div>
+                                ) : autoplayStatus === 'error' || autoplayStatus === 'empty' ? (
+                                    <div className={`muse-autoplay-message ${autoplayStatus === 'error' ? 'is-error' : ''}`} role="status">
+                                        <strong>{autoplayStatus === 'error' ? 'Unable to load related tracks' : 'No related tracks found'}</strong>
+                                        <p>{autoplayStatus === 'error' ? (autoplayError || 'Please try again.') : 'Try playing another song.'}</p>
+                                        <button type="button" className="muse-autoplay-retry" onClick={onAutoplayRetry}>Try again</button>
+                                    </div>
+                                ) : autoplayStatus === 'ready' ? (
+                                    <div className="muse-autoplay-tracks">
+                                        {autoplayTracks.map((track, index) => (
+                                            <article
+                                                className="muse-queue-row muse-autoplay-row"
+                                                key={`${track.ref.provider}:${track.ref.track_id}`}
+                                                style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
+                                            >
+                                                <Artwork track={track} />
+                                                <div className="muse-queue-track-info">
+                                                    <strong>{track.title}</strong>
+                                                    <small>{track.artists.join(', ') || 'Unknown artist'}</small>
+                                                    <small>{formatDuration(track.duration_seconds)}</small>
+                                                </div>
+                                                <span className="muse-autoplay-track-label">{index === 0 ? 'Suggested next' : 'Related'}</span>
+                                            </article>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="muse-autoplay-message">
+                                        <Icon name="music" size={22} />
+                                        <p>Related tracks will be prepared near the end of this song.</p>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </section>
 
                 </div>
 

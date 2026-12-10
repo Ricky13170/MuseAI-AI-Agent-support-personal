@@ -106,8 +106,46 @@ body {
   border-radius: 28px;
   padding: 23px 14px 14px;
   overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: rgba(187, 158, 255, .25) transparent;
+}
+
+.sidebar > * {
+  flex-shrink: 0;
+}
+
+.sidebar > .side-spacer {
+  flex: 1 1 16px;
+  min-height: 16px;
+}
+
+@media (max-height: 840px) {
+  .sidebar {
+    padding-top: 18px;
+  }
+
+  .sidebar nav {
+    margin-top: 22px;
+  }
+
+  .nav-title.extra {
+    margin-top: 20px;
+  }
+
+  .side-promo {
+    padding: 14px;
+  }
+
+  .side-promo-icon {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 10px;
+  }
+
+  .side-promo p {
+    margin: 6px 0 12px;
+  }
 }
 
 .workspace {
@@ -777,4 +815,72 @@ footer.player-bar.muse-mini-player {
 .muse-queue-row {
   background: rgba(255, 255, 255, 0.035) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* =========================================
+   LIGHT THEME OVERRIDES FOR GLASS BARS
+   ========================================= */
+
+:root[data-theme='light'] .sidebar,
+:root[data-theme='light'] .now-playing-sidebar,
+:root[data-theme='light'] .queue-drawer,
+:root[data-theme='light'] .muse-queue-drawer {
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.86),
+      rgba(241, 235, 255, 0.78)) !important;
+  border: 1px solid rgba(115, 81, 214, 0.18) !important;
+  box-shadow:
+    0 14px 36px rgba(72, 48, 133, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  color: #27243a;
+}
+
+:root[data-theme='light'] .topbar {
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.88),
+      rgba(243, 238, 255, 0.80)) !important;
+  border: 1px solid rgba(115, 81, 214, 0.18) !important;
+  box-shadow:
+    0 10px 28px rgba(72, 48, 133, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  color: #27243a;
+}
+
+:root[data-theme='light'] footer.player-bar.muse-mini-player {
+  background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.90),
+      rgba(237, 229, 255, 0.84)) !important;
+  border: 1px solid rgba(115, 81, 214, 0.22) !important;
+  box-shadow:
+    0 12px 32px rgba(72, 48, 133, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+  color: #27243a;
+}
+
+:root[data-theme='light'] .top-search,
+:root[data-theme='light'] .discover-form {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(115, 81, 214, 0.20) !important;
+  box-shadow: inset 0 1px 2px rgba(72, 48, 133, 0.05) !important;
+}
+
+:root[data-theme='light'] .side-promo {
+  background: linear-gradient(180deg,
+      rgba(115, 81, 214, 0.14),
+      rgba(115, 81, 214, 0.08)) !important;
+  border: 1px solid rgba(115, 81, 214, 0.22) !important;
+}
+
+:root[data-theme='light'] .sidebar,
+:root[data-theme='light'] .topbar,
+:root[data-theme='light'] footer.player-bar.muse-mini-player {
+  --secondary: #433e5c;
+  --muted: #565070;
+  --faint: #676182;
+}
+
+:root[data-theme='light'] .search-result,
+:root[data-theme='light'] .muse-queue-row {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(115, 81, 214, 0.14) !important;
 }

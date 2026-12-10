@@ -12,5 +12,6 @@ class Track(BaseModel):
     thumbnail_url: str | None = None
     source_url: str | None = None
     duration_seconds: int | None = Field(default=None, ge=0)
+    version: str | None = None
     playback_available: bool = False
     playback_ref: str | None = None

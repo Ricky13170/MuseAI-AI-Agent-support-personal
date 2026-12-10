@@ -1,3 +1,4 @@
+import type { SearchFilters, FilteredSearchResult } from '../types/search'
 
 export type HealthResponse = {
     status: string
@@ -19,6 +20,7 @@ export interface Track {
     thumbnail_url: string | null
     source_url: string | null
     duration_seconds: number | null
+    version?: string | null
     playback_available: boolean
     playback_ref: string | null
 }
@@ -81,8 +83,51 @@ export async function searchCatalog(
         { signal }
     )
 
-    return handle<Track[]>(response)
+    const result = await handle<FilteredSearchResult>(response)
+    return result.tracks
 }
+
+
+export async function searchCatalogFiltered(
+    query: string,
+    filters: SearchFilters,
+    signal?: AbortSignal
+): Promise<FilteredSearchResult> {
+    const normalized = query.trim()
+
+    // Prevent empty search requests.
+    if (!normalized) {
+        throw new Error('Enter a song, artist, or keyword first.')
+    }
+
+    // Build HTTP query parameters.
+    const params = new URLSearchParams()
+    params.set('q', normalized)
+
+    if (filters.artist?.trim()) {
+        params.set('artist', filters.artist.trim())
+    }
+
+    if (filters.min_duration_seconds !== null) {
+        params.set('min_duration_seconds', String(filters.min_duration_seconds))
+    }
+
+    if (filters.max_duration_seconds !== null) {
+        params.set('max_duration_seconds', String(filters.max_duration_seconds))
+    }
+
+    if (filters.version?.trim()) {
+        params.set('version', filters.version.trim())
+    }
+
+    const response = await fetch(
+        `/api/music/search?${params.toString()}`,
+        { signal }
+    )
+
+    return handle<FilteredSearchResult>(response)
+}
+
 
 // Agent API - giữ nguyên
 export async function sendAgentMessage(

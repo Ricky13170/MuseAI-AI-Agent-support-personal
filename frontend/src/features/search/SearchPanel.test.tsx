@@ -111,7 +111,7 @@ beforeEach(() => {
     mockSearch.mockResolvedValue(mockTracks)
 })
 
-// US-001 AC3: SEARCH ERROR HANDLING
+// SEARCH ERROR HANDLING
 
 describe('US-001 AC3 - Search error handling', () => {
     it('shows Empty State when provider returns no tracks', async () => {
@@ -200,7 +200,7 @@ describe('US-001 AC3 - Search error handling', () => {
     })
 })
 
-// US-003 AC1: FILTER MUSIC SEARCH
+// FILTER MUSIC SEARCH
 
 describe('US-003 AC1 - Filter music search', () => {
     it('filters tracks by artist', async () => {
@@ -381,7 +381,7 @@ describe('US-003 AC1 - Filter music search', () => {
     })
 })
 
-// US-003 AC2: MISSING METADATA
+// MISSING METADATA
 describe('US-003 AC2 - Missing metadata handling', () => {
     it('displays a warning when metadata is missing', async () => {
         const user = userEvent.setup()
@@ -423,7 +423,7 @@ describe('US-003 AC2 - Missing metadata handling', () => {
     })
 })
 
-// US-003 AC3: CLEAR FILTERS
+// CLEAR FILTERS
 describe('US-003 AC3 - Clear filters', () => {
     it('restores unfiltered results', async () => {
         const user = userEvent.setup()
@@ -489,7 +489,7 @@ describe('US-003 AC3 - Clear filters', () => {
     })
 })
 
-// US-003: FILTER API ERROR HANDLING
+// FILTER API ERROR HANDLING
 describe('US-003 - Filter error handling', () => {
     it('preserves previous results when filter API fails', async () => {
         const user = userEvent.setup()

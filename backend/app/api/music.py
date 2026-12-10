@@ -31,10 +31,8 @@ router = APIRouter(
 )
 
 
-@router.get(
-    "/search",
-    response_model=FilteredSearchResult,
-)
+@router.get("/search", response_model=FilteredSearchResult)
+
 async def search_music(
     query: MusicSearchQueryParams,
     searcher: Annotated[
@@ -87,6 +85,15 @@ async def search_music(
             status_code=502,
             detail="Music provider returned an error.",
         ) from error
+
+    filter_service = SearchFilterService()
+
+    return filter_service.apply(
+        tracks=tracks,
+        filters=query.to_filters(),
+    )
+
+
 # US004 - Resolve playback reference
 
 @router.get(

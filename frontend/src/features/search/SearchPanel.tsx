@@ -159,8 +159,7 @@ export function Discover({
     }
 
 
-    // US-003: Fetch the same query using optional filters.
-    // draftFilters is only committed to appliedFilters after a successful response.
+    // Fetch the same query using optional filters.
     async function handleApplyFilters(nextFilters: SearchFiltersType = draftFilters) {
         if (!searched.trim()) return
 
@@ -209,7 +208,6 @@ export function Discover({
             setFilterResult(null)
             return
         }
-        // If filters were never applied, no API request is needed.
         const hasAppliedFilters = Object.values(appliedFilters).some(
             (value) => value !== null,
         )
@@ -226,8 +224,6 @@ export function Discover({
         void handleApplyFilters(emptyFilters)
     }
 
-    // Retain options from the original result set even after filtering.
-    // Add provider-returned options when available without losing initial ones.
     const availableArtists = Array.from(new Set([
         ...originalTracks.flatMap((track) => track.artists),
         ...(filterResult?.available_artists ?? []),
@@ -304,7 +300,7 @@ export function Discover({
 
             </form>
 
-            {/* US-003: FILTERS – visible after an initial search */}
+            {/* FILTERS – visible after an initial search */}
             {searched && (status === 'success' || status === 'empty') && (
                 <>
                     <SearchFilters

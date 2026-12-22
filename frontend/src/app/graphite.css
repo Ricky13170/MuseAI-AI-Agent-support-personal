@@ -1,0 +1,916 @@
+/* Graphite Black — MuseAI. Scope on document.documentElement, including portals. */
+html.muse-graphite:is([data-theme], :not([data-theme])) {
+  --mg-bg: #000000;
+  --mg-panel: #222222;
+  --mg-card: #292929;
+  --mg-hover: #353535;
+  --mg-text: #f7f7f7;
+  --mg-sub: #bfbfbf;
+  --mg-accent: #e6e6e6;
+  --mg-ink: #121212;
+  --mg-glow: #505050;
+  --mg-ambient: #50505017;
+  --mg-border: transparent;
+  --mg-progress: #ffffff2e;
+  --mg-success: #65dda4;
+  --mg-warning: #f0b866;
+  --mg-error: #f87171;
+  --mg-blur: 28px;
+  --mg-edge: 20px;
+  --mg-art-blur: 8px;
+  --mg-saturation: 72%;
+  --mg-glass: color-mix(in srgb, var(--mg-panel) 74%, transparent);
+  --mg-player: color-mix(in srgb, var(--mg-panel) 89%, transparent);
+  --mg-shadow: 0 10px 38px #0002, inset 0 2px var(--mg-edge) #ffffff06, 0 0 var(--mg-edge) #0002;
+  --bg: var(--mg-bg);
+  --side: var(--mg-panel);
+  --panel: var(--mg-panel);
+  --card: var(--mg-card);
+  --hover: var(--mg-hover);
+  --text: var(--mg-text);
+  --secondary: var(--mg-sub);
+  --muted: var(--mg-sub);
+  --faint: var(--mg-sub);
+  --purple: var(--mg-accent);
+  --accent: var(--mg-accent);
+  --input: var(--mg-card);
+  --purple-dim: #ffffff12;
+  --line: #ffffff0d;
+  --line2: #ffffff20;
+  --glass-fill: var(--mg-glass);
+  --glass-strong: var(--mg-player);
+  --glass-border: transparent;
+  --glass-border-soft: #ffffff0d;
+  --glass-shadow: var(--mg-shadow);
+  --glass-blur: blur(var(--mg-blur));
+  --editorial-bg: var(--mg-bg);
+  --editorial-surface: var(--mg-panel);
+  --editorial-elevated: var(--mg-card);
+  --editorial-control: var(--mg-hover);
+  --editorial-text: var(--mg-text);
+  --editorial-muted: var(--mg-sub);
+  --editorial-accent: var(--mg-accent);
+  --editorial-play: var(--mg-accent);
+  --editorial-play-text: var(--mg-ink);
+  --editorial-glass: var(--mg-glass);
+  --editorial-glass-strong: var(--mg-player);
+  --editorial-border: var(--line);
+  --editorial-hover: var(--mg-hover);
+  --editorial-border-hover: var(--line2);
+  --editorial-progress: var(--mg-progress);
+  --editorial-success: var(--mg-success);
+  --editorial-warning: var(--mg-warning);
+  --editorial-error: var(--mg-error);
+  --mg-side-width: 230px;
+  --mg-rail-width: clamp(268px, 19vw, 340px);
+  font-family: 'DM Sans', Inter, 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+  background: var(--mg-bg);
+  color: var(--mg-text);
+  scrollbar-gutter: stable;
+}
+
+/* Theme tokens only. Geometry below is shared. */
+html.muse-graphite[data-theme='light'] {
+  color-scheme: light;
+  --mg-bg: #efefed;
+  --mg-panel: #fafaf9;
+  --mg-card: #e5e5e3;
+  --mg-hover: #dadad8;
+  --mg-text: #191919;
+  --mg-sub: #686868;
+  --mg-accent: #191919;
+  --mg-ink: #ffffff;
+  --mg-glow: #fff;
+  --mg-ambient: #ffffff66;
+  --mg-border: #0000000f;
+  --mg-progress: #00000020;
+  --mg-success: #198754;
+  --mg-warning: #946018;
+  --mg-error: #b42332;
+  --mg-shadow: 0 8px 28px #0000000b;
+  --line: #0000000f;
+  --line2: #00000020;
+  --purple-dim: #00000012;
+  --glass-border-soft: var(--line);
+  --editorial-border: var(--line);
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) body {
+  background: radial-gradient(ellipse at 55% 0%, var(--mg-ambient), transparent 55%), var(--mg-bg) !important;
+  color: var(--mg-text);
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(#root, .app-shell) {
+  background: transparent !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .app-shell {
+  padding: 0 18px calc(156px + env(safe-area-inset-bottom, 0px)) 0;
+  min-width: 0;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.sidebar, .topbar, .assistant-rail, .now-playing-sidebar, .mobile-tabs, .muse-queue-drawer, .muse-volume-popup, footer.player-bar.muse-mini-player) {
+  background: var(--mg-glass) !important;
+  box-sizing: border-box;
+  border: 1px solid transparent !important;
+  border-radius: 24px;
+  --secondary: var(--mg-sub);
+  --muted: var(--mg-sub);
+  --faint: var(--mg-sub);
+  box-shadow: var(--mg-shadow) !important;
+  backdrop-filter: blur(var(--mg-blur)) !important;
+  -webkit-backdrop-filter: blur(var(--mg-blur)) !important;
+  color: var(--mg-text);
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.sidebar, .topbar, .assistant-rail, .mobile-tabs, .player-bar)::before {
+  background: none !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-sidebar-column {
+  position: fixed !important;
+  inset: 16px auto auto 16px !important;
+  width: var(--mg-side-width) !important;
+  min-width: 0;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  z-index: 35;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-sidebar-column>.sidebar {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  flex: none;
+  max-height: calc(100dvh - 116px);
+  padding: 16px 12px !important;
+  overflow-y: auto;
+  justify-content: flex-start;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-brand-header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 4px 12px;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-brand-header .brand {
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--mg-text) !important;
+  transform: none;
+  transform-origin: left center;
+  padding: 0;
+  text-shadow: none;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-wordmark-text {
+  font-family: inherit;
+  font-size: 38px;
+  font-weight: 900;
+  font-stretch: normal;
+  line-height: 1;
+  letter-spacing: -.085em;
+  color: inherit !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-wordmark-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: none;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .sidebar .side-promo,
+html.muse-graphite:is([data-theme], :not([data-theme])) .sidebar .side-spacer {
+  display: none;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .workspace {
+  margin-left: calc(var(--mg-side-width) + 42px);
+  min-width: 0;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .topbar {
+  box-sizing: border-box;
+  top: 18px;
+  margin: 18px 0 0;
+  height: 60px;
+  padding: 0 16px 0 22px;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .top-search {
+  background: var(--mg-card) !important;
+  box-sizing: border-box;
+  border: 1px solid transparent !important;
+  border-radius: 24px;
+  box-shadow: none;
+  width: clamp(150px, 21vw, 360px);
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .top-search input {
+  font-size: 13px;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .avatar {
+  background: var(--mg-accent);
+  color: var(--mg-ink);
+  border: 0;
+  box-shadow: none;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .sidebar nav {
+  margin-top: 0 !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .sidebar .side-status {
+  margin: 18px 0 0;
+  padding-top: 12px;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .nav-item {
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 10px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 14px;
+  color: var(--mg-sub);
+  box-shadow: none !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .nav-item:is(.active, [aria-current='page']) {
+  background: var(--mg-hover) !important;
+  color: var(--mg-text);
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .nav-item:hover {
+  background: var(--mg-hover) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.brand-icon-image, .brand-wordmark-image) {
+  filter: grayscale(1);
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .workspace-body:is(.with-fixed-rail, .with-rail, .with-now-playing) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) var(--mg-rail-width) !important;
+  gap: 24px;
+  align-items: start;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .main-pane {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  padding: 18px 0 36px;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.assistant-rail, .now-playing-sidebar) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 18px 0 0;
+  top: 96px;
+  padding: 22px 18px;
+  min-height: 0;
+  max-height: calc(100dvh - 116px);
+  overflow: auto;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .assistant-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .rail-feature {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-align: center;
+  padding: 24px 4px;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .rail-feature h2 {
+  font-size: 25px;
+  line-height: 1.12;
+  color: var(--mg-text);
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .rail-feature p {
+  font-size: 13px;
+  color: var(--mg-sub);
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .rail-orb {
+  width: 88px;
+  height: 88px;
+  background: var(--mg-card) !important;
+  box-shadow: none !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.side-promo, .rail-prompts button, .now-playing-source, .now-playing-source-link, .muse-autoplay-card, .muse-queue-row) {
+  background: var(--mg-card) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.rail-prompts button, .muse-queue-row):hover {
+  background: var(--mg-hover) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) footer.player-bar.muse-mini-player {
+  background: var(--mg-player) !important;
+  left: 50%;
+  right: auto;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  width: min(620px, 50vw) !important;
+  max-width: calc(100vw - 36px);
+  min-height: 90px;
+  box-shadow: var(--mg-shadow) !important;
+  transform: translateX(-50%);
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .mini-play-button {
+  background: var(--mg-accent) !important;
+  color: var(--mg-ink) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.mini-progress-fill, .muse-volume-line) {
+  background: var(--mg-accent) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(button, a, input, textarea):focus-visible {
+  outline: 2px solid var(--mg-accent) !important;
+  outline-offset: 3px;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .top-search:focus-within {
+  outline: 2px solid var(--mg-accent);
+}
+
+/* Never hide the live YouTube iframe to collapse the assistant rail. */
+@media(max-width:1240px) {
+  html.muse-graphite:is([data-theme], :not([data-theme])) {
+    --mg-side-width: 230px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .workspace-body:is(.with-fixed-rail, .with-rail, .with-now-playing) {
+    display: block !important;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .assistant-rail {
+    display: none;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .now-playing-sidebar {
+    position: relative;
+    top: auto;
+    max-height: none;
+    max-width: 420px;
+    margin: 18px auto;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) footer.player-bar.muse-mini-player {
+    width: min(620px, 50vw);
+  }
+}
+
+@media(max-width:960px) {
+  html.muse-graphite:is([data-theme], :not([data-theme])) .muse-sidebar-column {
+    inset: 12px auto auto -300px !important;
+    width: 244px !important;
+    visibility: hidden;
+    transition: left .24s ease, visibility .24s;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .muse-sidebar-column:has(.sidebar.open) {
+    left: 12px !important;
+    visibility: visible;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .muse-sidebar-column>.sidebar.open {
+    visibility: visible;
+    left: auto !important;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) :is(.menu-btn, .mobile-close) {
+    display: grid;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .mobile-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 34;
+    background: #0009;
+    border: 0;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .workspace {
+    margin-left: 0;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .app-shell {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) footer.player-bar.muse-mini-player {
+    width: calc(100vw - 32px) !important;
+    max-width: 740px;
+  }
+}
+
+@media(max-width:700px) {
+  html.muse-graphite:is([data-theme], :not([data-theme])) .app-shell {
+    padding: 0 12px calc(225px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .topbar {
+    height: auto;
+    min-height: 54px;
+    top: 10px;
+    margin-top: 10px;
+    padding: 8px 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .topbar-location {
+    gap: 5px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .topbar-location>span,
+  html.muse-graphite:is([data-theme], :not([data-theme])) .topbar-location>svg {
+    display: none;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .topbar-actions {
+    flex: 1;
+    min-width: 0;
+    gap: 5px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .top-search {
+    display: flex;
+    flex: 1 1 125px;
+    min-width: 0;
+    width: auto;
+    padding: 0 8px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .top-status {
+    display: none;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .avatar {
+    display: grid;
+    width: 30px;
+    height: 30px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .main-pane {
+    padding-top: 12px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .mobile-tabs {
+    display: flex;
+    position: fixed;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    right: 12px;
+    height: 56px;
+    padding: 4px;
+    justify-content: space-around;
+    z-index: 49;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .mobile-tabs button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    width: 25%;
+    background: transparent;
+    border: 0;
+    color: var(--mg-sub);
+    font-size: 10px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .mobile-tabs button.active {
+    background: var(--mg-hover);
+    color: var(--mg-text);
+    border-radius: 16px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) footer.player-bar.muse-mini-player {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 24px) !important;
+    padding: 10px;
+    min-height: 0;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .muse-mini-player .mini-player-main {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 5px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .muse-mini-player :is(.mini-controls, .mini-tools) {
+    gap: 2px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .muse-mini-player .mini-control {
+    width: 26px;
+    height: 30px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .muse-mini-player .mini-play-button {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  html.muse-graphite:is([data-theme], :not([data-theme])) .muse-mini-player .mini-status-dot {
+    display: none;
+  }
+}
+
+@supports not (backdrop-filter:blur(1px)) {
+  html.muse-graphite:is([data-theme], :not([data-theme])) {
+    --mg-glass: var(--mg-panel);
+    --mg-player: var(--mg-panel);
+  }
+}
+
+@media(prefers-reduced-transparency:reduce) {
+  html.muse-graphite:is([data-theme], :not([data-theme])) {
+    --mg-glass: var(--mg-panel);
+    --mg-player: var(--mg-panel);
+    --mg-blur: 0px;
+    --mg-art-blur: 0px;
+  }
+}
+
+/* Preserve the popup's narrow shape; no blanket styling of iframe or artwork. */
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-volume-popup {
+  border-radius: 10px;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-mini-player .mini-progress-input::-webkit-slider-thumb {
+  background: var(--mg-accent);
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-mini-player .mini-progress-input::-moz-range-thumb {
+  background: var(--mg-accent);
+}
+
+/* Component paint, independent of theme geometry. */
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-queue-overlay .muse-queue-drawer {
+  background: var(--mg-player) !important;
+  border: 1px solid transparent !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-mini-player .mini-track-info {
+  min-width: 0;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-mini-player .mini-track-info :is(strong, small) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .now-playing-video iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.mini-progress-track, .muse-volume-track) {
+  background: var(--mg-progress) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-autoplay-toggle {
+  background: var(--mg-hover) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-autoplay-toggle.is-enabled {
+  background: var(--mg-accent) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-autoplay-thumb {
+  background: var(--mg-text) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) .muse-autoplay-toggle.is-enabled .muse-autoplay-thumb {
+  background: var(--mg-ink) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.mini-status-dot, .now-playing-dot).playing {
+  background: var(--mg-success) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.mini-status-dot, .now-playing-dot).autoplay_blocked {
+  background: var(--mg-warning) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.mini-status-dot, .now-playing-dot).error {
+  background: var(--mg-error) !important;
+}
+
+html.muse-graphite:is([data-theme], :not([data-theme])) :is(.sidebar, .topbar, .assistant-rail, .now-playing-sidebar, .muse-mini-player, .nav-item, .muse-wordmark, .top-search) {
+  transition-property: background-color, color, border-color, box-shadow;
+  transition-duration: 220ms;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html.muse-graphite:is([data-theme], :not([data-theme])) :is(.sidebar, .topbar, .assistant-rail, .now-playing-sidebar, .muse-mini-player, .nav-item, .muse-wordmark, .top-search, .muse-sidebar-column) {
+    transition: none !important;
+  }
+}
+
+
+/* =========================================
+   MUSE — UNIFIED SEARCH EXPERIENCE
+========================================= */
+
+/* Prevent horizontal overflow */
+
+html.muse-graphite .workspace,
+html.muse-graphite .workspace-body,
+html.muse-graphite .main-pane {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+html.muse-graphite .workspace-body {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Search bars */
+
+html.muse-graphite :is(.top-search,
+  .discover-form) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: 24px !important;
+
+  background: var(--mg-card) !important;
+  border: 1px solid transparent !important;
+
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+
+  transition:
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+
+html.muse-graphite :is(.top-search,
+  .discover-form) input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+
+  color: var(--mg-text);
+}
+
+/* Rounded focus instead of rectangular outline */
+
+html.muse-graphite:is([data-theme],
+  :not([data-theme])) :is(.top-search,
+  .discover-form):focus-within {
+  outline: none !important;
+
+  box-shadow: 0 0 0 2px color-mix(in srgb,
+      var(--mg-accent) 40%,
+      transparent) !important;
+}
+
+/* Search results */
+
+html.muse-graphite .search-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+html.muse-graphite .search-result {
+  display: grid !important;
+
+  grid-template-columns:
+    64px minmax(0, 1fr) auto auto;
+
+  align-items: center;
+  gap: 14px;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+
+  border: 1px solid transparent;
+  border-radius: 18px;
+
+  background: var(--mg-card) !important;
+
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+html.muse-graphite .search-result:hover {
+  background: var(--mg-hover) !important;
+}
+
+/* Artwork */
+
+html.muse-graphite .search-result-thumbnail {
+  width: 64px !important;
+  height: 64px !important;
+
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Track title and artist */
+
+html.muse-graphite .search-result-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  min-width: 0;
+  gap: 6px;
+}
+
+html.muse-graphite .search-result-info button {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--mg-text) !important;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.muse-graphite .search-result-info small {
+  display: block;
+
+  color: var(--mg-sub);
+  font-size: 12px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Duration */
+
+html.muse-graphite .search-result-duration {
+  color: var(--mg-sub);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Source link */
+
+html.muse-graphite .search-result-source {
+  color: var(--mg-sub) !important;
+  font-size: 12px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+html.muse-graphite .search-result-source:hover {
+  color: var(--mg-text) !important;
+  text-decoration: underline;
+}
+
+/* Responsive results */
+
+@media (max-width: 600px) {
+  html.muse-graphite .search-result {
+    grid-template-columns:
+      48px minmax(0, 1fr) auto;
+
+    gap: 10px;
+    padding: 10px;
+  }
+
+  html.muse-graphite .search-result-thumbnail {
+    width: 48px !important;
+    height: 48px !important;
+
+    grid-row: span 2;
+  }
+
+  html.muse-graphite .search-result-source {
+    grid-column: 2 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.muse-graphite .search-result {
+    transition: none;
+  }
+}
+
+/* =========================================
+   MUSE — SEARCH CARD INTERACTION
+========================================= */
+
+html.muse-graphite .search-result {
+  cursor: pointer;
+
+  transition:
+    background 220ms ease,
+    border-color 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease;
+}
+
+@media (hover: hover) {
+  html.muse-graphite .search-result:hover {
+    background: color-mix(in srgb,
+        var(--mg-card) 88%,
+        var(--mg-text) 12%) !important;
+
+    border-color: color-mix(in srgb,
+        var(--mg-text) 16%,
+        transparent) !important;
+
+    translate: none;
+    transform: translateY(-2px) scale(1.005);
+
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* Press feedback */
+
+html.muse-graphite .search-result:active {
+  transform: scale(0.985);
+  transition-duration: 100ms;
+}
+
+/* Keyboard focus */
+
+html.muse-graphite .search-result:focus-within {
+  border-color: var(--mg-sub);
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  html.muse-graphite .search-result {
+    transition: none !important;
+    transform: none !important;
+    translate: none !important;
+  }
+}
+
+/* Keep mini player above the lyrics backdrop */
+
+html.muse-graphite .muse-mini-player {
+  z-index: 1001 !important;
+}

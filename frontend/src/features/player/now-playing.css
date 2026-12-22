@@ -29,10 +29,10 @@
     padding: 20px;
 
     border-radius: 24px;
-    border: 1px solid rgba(190, 165, 255, 0.18);
+    border: 1px solid rgba(177, 177, 177, 0.18);
 
     background: linear-gradient(145deg,
-            rgba(160, 130, 255, 0.10),
+            rgba(145, 145, 145, 0.10),
             rgba(255, 255, 255, 0.025));
 
     backdrop-filter: blur(24px);
@@ -110,7 +110,7 @@
     height: 8px;
 
     border-radius: 50%;
-    background: #9ca3af;
+    background: #a2a2a2;
 }
 
 .now-playing-dot.playing {
@@ -141,8 +141,8 @@
 
     padding: 14px 0;
 
-    border-top: 1px solid rgba(160, 130, 255, 0.15);
-    border-bottom: 1px solid rgba(160, 130, 255, 0.15);
+    border-top: 1px solid rgba(145, 145, 145, 0.15);
+    border-bottom: 1px solid rgba(145, 145, 145, 0.15);
 }
 
 .now-playing-details>div {
@@ -167,7 +167,7 @@
     padding: 12px;
 
     border-radius: 12px;
-    background: rgba(160, 130, 255, 0.12);
+    background: rgba(145, 145, 145, 0.12);
 
     text-decoration: none;
     font-size: 12px;
@@ -175,7 +175,7 @@
 }
 
 .now-playing-source:hover {
-    background: rgba(160, 130, 255, 0.20);
+    background: rgba(145, 145, 145, 0.20);
 }
 
 /* ERROR */

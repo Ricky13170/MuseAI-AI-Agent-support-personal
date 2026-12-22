@@ -24,6 +24,8 @@ interface PlayerProps {
 
     volume: number
     onVolumeChange: (volume: number) => void
+    lyricsOpen: boolean
+    onToggleLyrics: () => void
 }
 
 const statusLabels: Record<PlayerStatus, string> = {
@@ -36,6 +38,7 @@ const statusLabels: Record<PlayerStatus, string> = {
     buffering: 'Buffering...',
     ended: 'Playback ended',
     error: 'Playback failed',
+    autoplay_blocked: 'Click play to continue',
 }
 
 function formatTime(seconds: number): string {
@@ -72,6 +75,8 @@ function MiniPlayer({
     canNext,
     volume,
     onVolumeChange,
+    lyricsOpen,
+    onToggleLyrics,
 }: PlayerProps) {
 
     const {
@@ -98,6 +103,8 @@ function MiniPlayer({
         'paused',
         'buffering',
         'ended',
+        'autoplay_blocked',
+
     ].includes(status)
 
     const totalDuration =
@@ -273,6 +280,58 @@ function MiniPlayer({
                         aria-label={statusLabels[status]}
                         title={statusLabels[status]}
                     />
+                    {status === 'autoplay_blocked' && (
+                        <span
+                            className="mini-autoplay-hint"
+                            role="status"
+                        >
+                            Click play to continue
+                        </span>
+                    )}
+
+                    {/* LYRICS CONTROL */}
+
+                    <button
+                        type="button"
+                        className={`mini-lyrics-button ${lyricsOpen ? 'is-active' : ''
+                            }`}
+
+                        onClick={onToggleLyrics}
+
+                        aria-label={
+                            lyricsOpen
+                                ? 'Close lyrics'
+                                : 'Open lyrics'
+                        }
+
+                        aria-pressed={lyricsOpen}
+
+                        aria-haspopup="dialog"
+
+                        title="Lyrics"
+                    >
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+
+                            <circle
+                                cx="16"
+                                cy="8"
+                                r="5"
+                            />
+
+                            <path d="M12.5 11.5L3.5 20Q2.5 21 3.5 22Q4.5 23 5.5 22L14.5 13" />
+
+                        </svg>
+
+                    </button>
 
                     {/* VOLUME CONTROL */}
 

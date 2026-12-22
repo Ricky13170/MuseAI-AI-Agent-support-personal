@@ -216,20 +216,30 @@ describe('US006 - Autoplay Engine', () => {
     })
 
 
-    it('does not prefetch before 20 seconds', () => {
+    it('prefetches related tracks when playback starts', async () => {
 
         const track = createTrack('A')
 
-        renderHook(
+        relatedMock.mockResolvedValue([
+            createTrack('B'),
+        ])
+
+        const { result } = renderHook(
             () => useAutoplay(
-                createPlayer(track, 100),
+                createPlayer(track, 0),
                 []
             )
         )
 
+        await waitFor(() => {
+            expect(
+                result.current.status
+            ).toBe('ready')
+        })
+
         expect(
             relatedMock
-        ).not.toHaveBeenCalled()
+        ).toHaveBeenCalledTimes(1)
 
     })
 

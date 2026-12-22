@@ -9,6 +9,7 @@ export type PlayerStatus =
     | 'paused'
     | 'buffering'
     | 'ended'
+    | 'autoplay_blocked'
     | 'error'
 
 export interface PlayerState {

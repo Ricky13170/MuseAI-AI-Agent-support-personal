@@ -34,11 +34,11 @@ footer.player-bar.muse-mini-player {
 
     border-radius: 28px;
 
-    border: 1px solid rgba(210, 190, 255, 0.25);
+    border: 1px solid rgba(199, 199, 199, 0.25);
 
     background: linear-gradient(125deg,
-            rgba(65, 55, 85, 0.88),
-            rgba(31, 26, 48, 0.9));
+            rgba(59, 59, 59, 0.88),
+            rgba(29, 29, 29, 0.9));
 
     backdrop-filter: blur(32px) saturate(160%);
     -webkit-backdrop-filter: blur(32px) saturate(160%);
@@ -48,7 +48,7 @@ footer.player-bar.muse-mini-player {
         0 2px 8px rgba(0, 0, 0, 0.12),
         inset 0 1px 0 rgba(255, 255, 255, 0.14);
 
-    color: #f5f0ff;
+    color: #f2f2f2;
 
     overflow: visible;
 
@@ -101,7 +101,7 @@ footer.player-bar.muse-mini-player {
 
     border-radius: 11px;
 
-    background: rgba(180, 150, 240, 0.15);
+    background: rgba(163, 163, 163, 0.15);
 }
 
 .muse-mini-player .mini-artwork img {
@@ -217,12 +217,12 @@ footer.player-bar.muse-mini-player {
     border: 0;
     border-radius: 50%;
 
-    background: #f0eaff;
+    background: #ededed;
 
-    color: #292136;
+    color: #242424;
 
     box-shadow:
-        0 3px 14px rgba(210, 185, 255, 0.2);
+        0 3px 14px rgba(195, 195, 195, 0.2);
 
     cursor: pointer;
 
@@ -274,7 +274,7 @@ footer.player-bar.muse-mini-player {
 
     border-radius: 50%;
 
-    background: #8e879b;
+    background: #8a8a8a;
 }
 
 .muse-mini-player .mini-status-dot.playing {
@@ -359,7 +359,7 @@ footer.player-bar.muse-mini-player {
 
     border-radius: 999px;
 
-    background: #cbb5f6;
+    background: #bebebe;
 
     pointer-events: none;
 }
@@ -409,10 +409,10 @@ footer.player-bar.muse-mini-player {
     border: 0;
     border-radius: 50%;
 
-    background: #f5efff;
+    background: #f1f1f1;
 
     box-shadow:
-        0 0 8px rgba(203, 181, 246, 0.4);
+        0 0 8px rgba(190, 190, 190, 0.4);
 
     transition: transform 150ms ease;
 }
@@ -433,14 +433,14 @@ footer.player-bar.muse-mini-player {
     border: 0;
     border-radius: 50%;
 
-    background: #f5efff;
+    background: #f1f1f1;
 }
 
 
 /* HOVER / ACTIVE */
 
 .muse-mini-player .mini-progress-container:hover .mini-progress-fill {
-    background: #e0ceff;
+    background: #d5d5d5;
 }
 
 .muse-mini-player .mini-progress-input:hover::-webkit-slider-thumb {
@@ -462,7 +462,7 @@ footer.player-bar.muse-mini-player {
 
 .muse-mini-player button:focus-visible,
 .muse-mini-player input:focus-visible {
-    outline: 2px solid #cbb5f6;
+    outline: 2px solid #bebebe;
     outline-offset: 3px;
 }
 
@@ -490,38 +490,38 @@ footer.player-bar.muse-mini-player {
 
 [data-theme='light'] footer.player-bar.muse-mini-player {
     background: linear-gradient(125deg,
-            rgba(249, 244, 255, 0.92),
-            rgba(226, 216, 244, 0.9));
+            rgba(246, 246, 246, 0.92),
+            rgba(220, 220, 220, 0.9));
 
-    border-color: rgba(130, 105, 170, 0.2);
+    border-color: rgba(115, 115, 115, 0.2);
 
-    color: #30263f;
+    color: #2a2a2a;
 
     box-shadow:
-        0 10px 35px rgba(75, 55, 110, 0.14),
+        0 10px 35px rgba(63, 63, 63, 0.14),
         inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 [data-theme='light'] .muse-mini-player .mini-play-button {
-    background: #493665;
+    background: #3d3d3d;
 
     color: #ffffff;
 }
 
 [data-theme='light'] .muse-mini-player .mini-progress-track {
-    background: rgba(80, 55, 120, 0.15);
+    background: rgba(65, 65, 65, 0.15);
 }
 
 [data-theme='light'] .muse-mini-player .mini-progress-fill {
-    background: #9574cc;
+    background: #818181;
 }
 
 [data-theme='light'] .muse-mini-player .mini-progress-input::-webkit-slider-thumb {
-    background: #7753b4;
+    background: #626262;
 }
 
 [data-theme='light'] .muse-mini-player .mini-progress-input::-moz-range-thumb {
-    background: #7753b4;
+    background: #626262;
 }
 
 

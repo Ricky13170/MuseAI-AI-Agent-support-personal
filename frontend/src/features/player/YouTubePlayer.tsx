@@ -241,8 +241,13 @@ export function YouTubePlayer({
 
                             emitProgress()
                             startProgressTimer()
-
                             event.target.playVideo()
+                            // AC2 - TEMPORARY TEST
+
+                            // callbacks.current.onStatusChange(
+                            //     requestId,
+                            //     'autoplay_blocked'
+                            // )
                         },
 
                         onStateChange: event => {
@@ -288,7 +293,7 @@ export function YouTubePlayer({
 
                             callbacks.current.onStatusChange(
                                 requestId,
-                                'ready'
+                                'autoplay_blocked'
                             )
 
                             emitProgress()

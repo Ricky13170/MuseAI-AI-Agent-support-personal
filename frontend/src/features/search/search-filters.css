@@ -102,22 +102,22 @@
 }
 
 .search-filters__field select option {
-    background-color: #16122f;
-    color: #f5f3ff;
+    background-color: #151515;
+    color: #f4f4f4;
 }
 
 .search-filters__field select option:checked {
-    background-color: #7351d6;
+    background-color: var(--editorial-control);
     color: #ffffff;
 }
 
 :root[data-theme='light'] .search-filters__field select option {
     background-color: #ffffff;
-    color: #27243a;
+    color: #262626;
 }
 
 :root[data-theme='light'] .search-filters__field select option:checked {
-    background-color: #7351d6;
+    background-color: var(--editorial-control);
     color: #ffffff;
 }
 
@@ -161,9 +161,9 @@
     border: 1px solid transparent;
     border-radius: 12px;
 
-    background: #b29eff;
-    color: #1b1632;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 20px rgba(133, 102, 212, 0.2);
+    background: #a9a9a9;
+    color: #191919;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 20px rgba(117, 117, 117, 0.2);
 
     font: inherit;
     font-size: 13px;
@@ -174,7 +174,7 @@
 }
 
 .search-filters__apply:hover:not(:disabled) {
-    background: #cec1ff;
+    background: #c8c8c8;
 }
 
 .search-filters__apply:active:not(:disabled) {

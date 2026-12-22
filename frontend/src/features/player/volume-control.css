@@ -40,7 +40,7 @@
 
 .muse-mini-player .muse-volume-button:hover,
 .muse-mini-player .muse-volume-button.is-active {
-    color: #d8c5ff;
+    color: #cdcdcd;
 }
 
 
@@ -74,10 +74,10 @@
 
     box-sizing: border-box;
 
-    border: 1px solid rgba(220, 205, 255, 0.22);
+    border: 1px solid rgba(212, 212, 212, 0.22);
     border-radius: 6px;
 
-    background: rgba(28, 23, 39, 0.78);
+    background: rgba(25, 25, 25, 0.78);
 
     backdrop-filter: blur(24px) saturate(150%);
     -webkit-backdrop-filter: blur(24px) saturate(150%);
@@ -125,10 +125,10 @@
 
     transform: translateX(-50%) rotate(45deg);
 
-    background: rgba(28, 23, 39, 0.9);
+    background: rgba(25, 25, 25, 0.9);
 
-    border-right: 1px solid rgba(220, 205, 255, 0.22);
-    border-bottom: 1px solid rgba(220, 205, 255, 0.22);
+    border-right: 1px solid rgba(212, 212, 212, 0.22);
+    border-bottom: 1px solid rgba(212, 212, 212, 0.22);
 
     pointer-events: none;
 }
@@ -167,7 +167,7 @@
     border-radius: 999px;
 
     background: linear-gradient(to top,
-            #eee7ff var(--volume-level),
+            #eaeaea var(--volume-level),
             rgba(255, 255, 255, 0.2) var(--volume-level));
 
     pointer-events: none;
@@ -232,10 +232,10 @@
 
     margin-top: -4.5px;
 
-    border: 1px solid #eee7ff !important;
+    border: 1px solid #eaeaea !important;
     border-radius: 50% !important;
 
-    background: #30283d !important;
+    background: #2b2b2b !important;
 
     box-shadow: none !important;
 }
@@ -257,10 +257,10 @@
 
     box-sizing: border-box;
 
-    border: 1px solid #eee7ff;
+    border: 1px solid #eaeaea;
     border-radius: 50%;
 
-    background: #30283d;
+    background: #2b2b2b;
 }
 
 
@@ -307,33 +307,33 @@ footer.player-bar.muse-mini-player {
 ========================================= */
 
 [data-theme='light'] .muse-mini-player .muse-volume-popup {
-    background: rgba(247, 241, 255, 0.85);
+    background: rgba(243, 243, 243, 0.85);
 
-    border-color: rgba(100, 75, 145, 0.2);
+    border-color: rgba(85, 85, 85, 0.2);
 }
 
 [data-theme='light'] .muse-mini-player .muse-volume-popup::after {
-    background: rgba(247, 241, 255, 0.95);
+    background: rgba(243, 243, 243, 0.95);
 
-    border-color: rgba(100, 75, 145, 0.2);
+    border-color: rgba(85, 85, 85, 0.2);
 }
 
 [data-theme='light'] .muse-mini-player .muse-volume-line {
     background: linear-gradient(to top,
-            #8062b5 var(--volume-level),
-            rgba(100, 75, 145, 0.2) var(--volume-level));
+            #6e6e6e var(--volume-level),
+            rgba(85, 85, 85, 0.2) var(--volume-level));
 }
 
 [data-theme='light'] .muse-mini-player input.muse-volume-input::-webkit-slider-thumb {
-    background: #f5efff !important;
+    background: #f1f1f1 !important;
 
-    border-color: #8062b5 !important;
+    border-color: #6e6e6e !important;
 }
 
 [data-theme='light'] .muse-mini-player input.muse-volume-input::-moz-range-thumb {
-    background: #f5efff;
+    background: #f1f1f1;
 
-    border-color: #8062b5;
+    border-color: #6e6e6e;
 }
 
 @media (max-width: 400px) {

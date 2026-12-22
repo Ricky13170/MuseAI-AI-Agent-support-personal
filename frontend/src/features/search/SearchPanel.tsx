@@ -457,9 +457,8 @@ export function Discover({
                         {tracks.map(track => (
                             <div
                                 className="search-result"
-                                key={
-                                    `${track.ref.provider}:${track.ref.track_id}`
-                                }
+                                key={`${track.ref.provider}:${track.ref.track_id}`}
+                                onClick={() => setSelectedTrack(track)}
                             >
 
                                 <TrackThumbnail
@@ -475,9 +474,10 @@ export function Discover({
                                     <button
                                         type="button"
                                         title={track.title}
-                                        onClick={() =>
+                                        onClick={(event) => {
+                                            event.stopPropagation()
                                             setSelectedTrack(track)
-                                        }
+                                        }}
                                         style={{
                                             background: 'none',
                                             border: 'none',
@@ -517,6 +517,7 @@ export function Discover({
                                         href={track.source_url}
                                         target="_blank"
                                         rel="noopener noreferrer"
+                                        onClick={(event) => event.stopPropagation()}
                                     >
                                         Open source
 

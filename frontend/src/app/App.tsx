@@ -1,8 +1,12 @@
 
+import { LyricsPopup } from '../features/lyrics/LyricsPopup'
+import { EditorialHome } from '../features/home/EditorialHome'
+import { useRecentlyPlayed } from '../hooks/useRecentlyPlayed'
 import {
   useEffect,
   useRef,
   useState,
+  useCallback,
 } from 'react'
 
 import {
@@ -36,7 +40,6 @@ import type {
 import { Home } from '../features/home/HomePage'
 import { Rail } from '../features/chat/AssistantRail'
 import { Discover } from '../features/search/SearchPanel'
-import { GlobalSearchResults } from '../features/search/GlobalSearchResults'
 import { Assistant } from '../features/chat/ChatPanel'
 import { Library } from '../features/playlists/PlaylistPanel'
 import { Preferences } from '../features/preferences/PreferencesPanel'
@@ -58,15 +61,24 @@ const defaultPreferences: PreferencesLocal = {
   artists: [],
 }
 
-
-type GlobalSearchState = {
-  query: string
-  requestId: number
-}
-
-
 export function App() {
 
+  /* =========================================
+     LYRICS STATE
+  ========================================= */
+
+  const [lyricsOpen, setLyricsOpen] =
+    useState(false)
+
+  const toggleLyrics = useCallback(() => {
+    setLyricsOpen(previous => !previous)
+  }, [])
+
+  const closeLyrics = useCallback(() => {
+
+    setLyricsOpen(false)
+
+  }, [])
   /* =========================================
      PLAYER STATE
   ========================================= */
@@ -79,7 +91,7 @@ export function App() {
     updateProgress,
     isCurrentRequest,
   } = usePlayer()
-
+  const recentlyPlayed = useRecentlyPlayed(playerState)
   const controllerRef =
     useRef<PlayerController | null>(null)
 
@@ -185,8 +197,7 @@ export function App() {
   const [searchQuery, setSearchQuery] =
     useState('')
 
-  const [globalSearch, setGlobalSearch] =
-    useState<GlobalSearchState | null>(null)
+  const [searchRevision, setSearchRevision] = useState(0)
 
   const [draft, setDraft] =
     useState('')
@@ -231,11 +242,7 @@ export function App() {
   ========================================= */
 
   const navigate = (nextView: View) => {
-
-    setGlobalSearch(null)
-
     setView(nextView)
-
     setMobileMenu(false)
 
     window.scrollTo({
@@ -244,33 +251,18 @@ export function App() {
     })
   }
 
-
   const discover = (query = '') => {
-
-    setSearchQuery(query)
-
+    setSearchQuery(query.trim())
+    setSearchRevision(previous => previous + 1)
     navigate('discover')
   }
 
-
-  const handleGlobalSearch = (
-    rawQuery: string
-  ) => {
-
+  const handleGlobalSearch = (rawQuery: string) => {
     const query = rawQuery.trim()
 
     if (!query) return
 
-    setGlobalSearch(previous => ({
-      query,
-      requestId:
-        (previous?.requestId ?? 0) + 1,
-    }))
-
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    })
+    discover(query)
   }
 
 
@@ -513,16 +505,23 @@ export function App() {
      NOW PLAYING LAYOUT
   ========================================= */
 
+  /* =========================================
+   STABLE WORKSPACE LAYOUT
+========================================= */
+
   const showNowPlaying =
     playerState.track !== null
 
   const showRail =
     !showNowPlaying &&
-    !globalSearch &&
+
     (
       view === 'home' ||
       view === 'discover'
     )
+
+  const hasRightRail =
+    showNowPlaying || showRail
 
 
 
@@ -553,13 +552,12 @@ export function App() {
 
   function handlePlayTrack(
     track: Track,
-    tracks: Track[]
+    _tracks: Track[]
   ) {
-
     const selected =
       playbackQueue.startQueue(
         track,
-        tracks
+        [track]
       )
 
     executePlayback(selected)
@@ -601,32 +599,56 @@ export function App() {
     }
   }
 
+  function playRelatedTrack(track: Track) {
 
+    if (!autoplay.enabled) {
+      return
+    }
+
+    if (
+      !autoplay.isCandidateCurrent(
+        track,
+        playerState.requestId
+      )
+    ) {
+      return
+    }
+
+    if (
+      !isCurrentRequest(
+        playerState.requestId
+      )
+    ) {
+      return
+    }
+
+    const selected =
+      playbackQueue.appendAutoplayTrack(track)
+
+    if (selected) {
+      executePlayback(selected)
+    }
+  }
   /* =========================================
      PLAY / PAUSE / REPLAY
   ========================================= */
 
+
   function togglePlayback() {
 
-    // Replay creates a new playback generation.
+    // Ignore stale playback requests.
+
+    if (!isCurrentRequest(playerState.requestId)) {
+      return
+    }
+
+    // Replay an ended track.
 
     if (
       playerState.status === 'ended' &&
       playerState.track
     ) {
-
-      if (
-        !isCurrentRequest(
-          playerState.requestId
-        )
-      ) {
-        return
-      }
-
-      executePlayback(
-        playerState.track
-      )
-
+      executePlayback(playerState.track)
       return
     }
 
@@ -644,12 +666,15 @@ export function App() {
 
     } else if (
       playerState.status === 'paused' ||
-      playerState.status === 'ready'
+      playerState.status === 'ready' ||
+      playerState.status === 'autoplay_blocked'
     ) {
 
       controller.playVideo()
+
     }
   }
+
 
 
   /* =========================================
@@ -866,32 +891,30 @@ export function App() {
      US006 - AUTOMATIC TRACK END HANDLER
   ========================================= */
 
-  useEffect(() => {
-
+  function handleTrackEnded(id: number) {
     if (
-      playerState.status !== 'ended' ||
-      !playerState.track
-    ) {
-      return
-    }
-
-    const id = playerState.requestId
-
-    if (
+      !playerState.track ||
       !isCurrentRequest(id) ||
-
-      handledEndedRef.current === id
+      handledEndedRef.current === id ||
+      pendingAdvanceRef.current ||
+      playerState.status === 'autoplay_blocked' ||
+      playerState.status === 'resolving' ||
+      playerState.status === 'loading' ||
+      playerState.status === 'error'
     ) {
       return
     }
-
-    // Each playback request can automatically
-    // advance at most once.
 
     handledEndedRef.current = id
 
     void advancePlayback(id)
+  }
 
+  // Fallback: xử lý nếu trạng thái ended đã được cập nhật.
+  useEffect(() => {
+    if (playerState.status === 'ended') {
+      handleTrackEnded(playerState.requestId)
+    }
   })
 
 
@@ -1012,193 +1035,149 @@ export function App() {
 
       {/* LEFT SIDEBAR */}
 
-      <aside
-        className={`sidebar ${mobileMenu ? 'open' : ''
-          }`}
-      >
+      <div className="muse-sidebar-column">
 
-        <div className="brand-row">
+        <div className="muse-brand-header">
 
           <button
+            type="button"
             className="brand"
-            onClick={() =>
-              navigate('home')
-            }
+            onClick={() => navigate('home')}
+            aria-label="Muse Home"
           >
+            <span className="muse-wordmark">
 
-            <img
-              className="brand-icon-image"
-              src="/muse-icon.png"
-              alt=""
-            />
+              <span className="muse-wordmark-text">
+                muse
+              </span>
 
-            <img
-              className="brand-wordmark-image"
-              src="/muse-wordmark.png"
-              alt="Muse — Your AI Music Space"
-            />
+              <span
+                className="muse-wordmark-dot"
+                aria-hidden="true"
+              />
 
+            </span>
           </button>
+
+        </div>
+
+        <aside
+          className={`sidebar ${mobileMenu ? 'open' : ''}`}
+        >
 
           <button
             className="icon-btn mobile-close"
-            onClick={() =>
-              setMobileMenu(false)
-            }
+            onClick={() => setMobileMenu(false)}
             aria-label="Close menu"
           >
             <Icon name="x" />
           </button>
 
-        </div>
 
+          {/* MAIN NAVIGATION */}
 
-        {/* MAIN NAVIGATION */}
+          <nav aria-label="Main navigation">
 
-        <nav aria-label="Main navigation">
+            <div className="nav-title">
+              MENU
+            </div>
 
-          <div className="nav-title">
-            MENU
-          </div>
+            {links.slice(0, 3).map(link => (
+              <button
+                key={link.id}
+                className={`nav-item ${view === link.id
+                  ? 'active'
+                  : ''
+                  }`}
+                onClick={() =>
+                  navigate(link.id)
+                }
+                aria-current={
 
-          {links.slice(0, 3).map(link => (
-            <button
-              key={link.id}
-              className={`nav-item ${!globalSearch &&
-                view === link.id
-                ? 'active'
-                : ''
-                }`}
-              onClick={() =>
-                navigate(link.id)
-              }
-              aria-current={
-                !globalSearch &&
                   view === link.id
-                  ? 'page'
-                  : undefined
-              }
-            >
+                    ? 'page'
+                    : undefined
+                }
+              >
 
-              <Icon
-                name={link.icon}
-                size={20}
-              />
+                <Icon
+                  name={link.icon}
+                  size={20}
+                />
 
-              {link.name}
+                {link.name}
 
-              {link.id === 'assistant' && (
-                <small className="ai-pill">
-                  AI
-                </small>
-              )}
-
-            </button>
-          ))}
-
-
-          <div className="nav-title extra">
-            YOUR MUSIC
-          </div>
-
-          {links.slice(3).map(link => (
-            <button
-              key={link.id}
-              className={`nav-item ${!globalSearch &&
-                view === link.id
-                ? 'active'
-                : ''
-                }`}
-              onClick={() =>
-                navigate(link.id)
-              }
-              aria-current={
-                !globalSearch &&
-                  view === link.id
-                  ? 'page'
-                  : undefined
-              }
-            >
-
-              <Icon
-                name={link.icon}
-                size={20}
-              />
-
-              {link.name}
-
-              {link.id === 'library' &&
-                playlists.length > 0 && (
-                  <small className="num-pill">
-                    {playlists.length}
+                {link.id === 'assistant' && (
+                  <small className="ai-pill">
+                    AI
                   </small>
                 )}
 
-            </button>
-          ))}
-
-        </nav>
+              </button>
+            ))}
 
 
-        <div className="side-spacer" />
+            <div className="nav-title extra">
+              YOUR MUSIC
+            </div>
+
+            {links.slice(3).map(link => (
+              <button
+                key={link.id}
+                className={`nav-item ${view === link.id
+                  ? 'active'
+                  : ''
+                  }`}
+                onClick={() =>
+                  navigate(link.id)
+                }
+                aria-current={
+
+                  view === link.id
+                    ? 'page'
+                    : undefined
+                }
+              >
+
+                <Icon
+                  name={link.icon}
+                  size={20}
+                />
+
+                {link.name}
+
+                {link.id === 'library' &&
+                  playlists.length > 0 && (
+                    <small className="num-pill">
+                      {playlists.length}
+                    </small>
+                  )}
+
+              </button>
+            ))}
+
+          </nav>
 
 
-        {/* ASSISTANT PROMOTION */}
+          <div className="side-status">
 
-        <div className="side-promo">
-
-          <span className="side-promo-icon">
-
-            <Icon
-              name="sparkles"
-              size={21}
+            <span
+              className={`status-dot ${api === 'online'
+                ? 'green'
+                : 'amber'
+                }`}
             />
 
-          </span>
+            {api === 'online'
+              ? 'API online · features in progress'
+              : api === 'checking'
+                ? 'Checking backend...'
+                : 'Frontend preview mode'}
 
-          <strong>
-            Meet your music copilot.
-          </strong>
+          </div>
 
-          <p>
-            Tell Muse what you're in the mood for.
-          </p>
-
-          <button onClick={() => ask()}>
-
-            Open assistant
-
-            <Icon
-              name="arrow-up-right"
-              size={16}
-            />
-
-          </button>
-
-        </div>
-
-
-        {/* BACKEND STATUS */}
-
-        <div className="side-status">
-
-          <span
-            className={`status-dot ${api === 'online'
-              ? 'green'
-              : 'amber'
-              }`}
-          />
-
-          {api === 'online'
-            ? 'API online · features in progress'
-            : api === 'checking'
-              ? 'Checking backend...'
-              : 'Frontend preview mode'}
-
-        </div>
-
-      </aside>
-
+        </aside>
+      </div>
 
       {/* WORKSPACE */}
 
@@ -1233,9 +1212,7 @@ export function App() {
             />
 
             <strong>
-              {globalSearch
-                ? 'Search results'
-                : label[view]}
+              {label[view]}
             </strong>
 
           </div>
@@ -1347,24 +1324,59 @@ export function App() {
         {/* MAIN CONTENT */}
 
         <div
-          className={`workspace-body ${showNowPlaying
-            ? 'with-now-playing'
-            : showRail
+          className={[
+            'workspace-body',
+
+            hasRightRail
+              ? 'with-fixed-rail'
+              : '',
+
+            showNowPlaying
+              ? 'with-now-playing'
+              : '',
+
+            showRail
               ? 'with-rail'
-              : ''
-            }`}
+              : '',
+
+          ].filter(Boolean).join(' ')}
         >
 
           <main className="main-pane">
 
-            {/* GLOBAL SEARCH */}
+            {/* HOME — EDITORIAL REDESIGN */}
+            {
+              view === 'home' && (
 
-            {globalSearch && (
-              <GlobalSearchResults
-                key={
-                  `global-${globalSearch.requestId}`
-                }
-                query={globalSearch.query}
+                <EditorialHome
+                  recentTracks={recentlyPlayed}
+                  onPlay={handlePlayTrack}
+                  onDiscover={discover}
+                  onAsk={ask}
+                >
+
+                  <Home
+                    playlists={playlists}
+                    onDiscover={discover}
+                    onAsk={ask}
+                    onLibrary={() =>
+                      navigate('library')
+                    }
+                    onCreate={create}
+                  />
+
+                </EditorialHome>
+
+              )}
+
+
+
+            {/* DISCOVER */}
+
+            {view === 'discover' && (
+              <Discover
+                key={searchRevision}
+                query={searchQuery}
                 onPlay={handlePlayTrack}
                 onAddToQueue={handleAddToQueue}
                 onPlayNext={handlePlayNext}
@@ -1372,39 +1384,9 @@ export function App() {
             )}
 
 
-            {/* HOME */}
-
-            {!globalSearch &&
-              view === 'home' && (
-                <Home
-                  playlists={playlists}
-                  onDiscover={discover}
-                  onAsk={ask}
-                  onLibrary={() =>
-                    navigate('library')
-                  }
-                  onCreate={create}
-                />
-              )}
-
-
-            {/* DISCOVER */}
-
-            {!globalSearch &&
-              view === 'discover' && (
-                <Discover
-                  key={searchQuery}
-                  query={searchQuery}
-                  onPlay={handlePlayTrack}
-                  onAddToQueue={handleAddToQueue}
-                  onPlayNext={handlePlayNext}
-                />
-              )}
-
-
             {/* AI ASSISTANT */}
 
-            {!globalSearch &&
+            {
               view === 'assistant' && (
                 <Assistant
                   messages={messages}
@@ -1419,7 +1401,7 @@ export function App() {
 
             {/* LIBRARY */}
 
-            {!globalSearch &&
+            {
               view === 'library' && (
                 <Library
                   playlists={playlists}
@@ -1437,7 +1419,7 @@ export function App() {
 
             {/* PREFERENCES */}
 
-            {!globalSearch &&
+            {
               view === 'preferences' && (
                 <Preferences
                   prefs={prefs}
@@ -1462,7 +1444,13 @@ export function App() {
             <NowPlayingSidebar
               state={playerState}
               controllerRef={controllerRef}
-              onStatusChange={handlePlaybackStatus}
+              onStatusChange={(id, status) => {
+                handlePlaybackStatus(id, status)
+
+                if (status === 'ended') {
+                  handleTrackEnded(id)
+                }
+              }}
               onError={handlePlayerError}
               onProgress={updateProgress}
             />
@@ -1482,8 +1470,8 @@ export function App() {
             <button
               key={link.id}
               className={
-                !globalSearch &&
-                  view === link.id
+
+                view === link.id
                   ? 'active'
                   : ''
               }
@@ -1531,6 +1519,8 @@ export function App() {
         canNext={canAdvancePlayback}
         volume={volume}
         onVolumeChange={changeVolume}
+        lyricsOpen={lyricsOpen}
+        onToggleLyrics={toggleLyrics}
       />
 
 
@@ -1596,10 +1586,29 @@ export function App() {
           onAutoplayRetry={() => {
             void autoplay.retry()
           }}
+          onPlayRelatedTrack={playRelatedTrack}
         />
       )}
+      {/* LYRICS POPUP */}
 
-
+      <LyricsPopup
+        open={lyricsOpen}
+        track={playerState.track}
+        currentTime={playerState.currentTime}
+        onClose={closeLyrics}
+        onSeek={seekPlayback}
+        canSeek={
+          [
+            'ready',
+            'playing',
+            'paused',
+            'buffering',
+            'ended',
+          ].includes(playerState.status) &&
+          (playerState.duration > 0 ||
+            (playerState.track?.duration_seconds ?? 0) > 0)
+        }
+      />
     </div>
   )
 }

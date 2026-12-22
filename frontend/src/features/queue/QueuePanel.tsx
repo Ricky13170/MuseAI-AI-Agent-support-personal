@@ -50,6 +50,7 @@ interface QueueProps {
     onAutoplayChange: (enabled: boolean) => void
 
     onAutoplayRetry: () => void
+    onPlayRelatedTrack: (track: Track) => void
 }
 
 
@@ -101,16 +102,13 @@ export function Queue({
     onRemoveTrack,
     onMoveTrack,
     onClearQueue,
-
-    // US006 - Autoplay
-
     autoplayEnabled,
     autoplayTracks,
     autoplayStatus,
     autoplayError,
     onAutoplayChange,
     onAutoplayRetry,
-
+    onPlayRelatedTrack,
 }: QueueProps) {
 
 
@@ -236,6 +234,8 @@ export function Queue({
         'paused',
         'buffering',
         'ended',
+        'autoplay_blocked',
+
     ].includes(state.status)
 
     return createPortal(
@@ -321,8 +321,18 @@ export function Queue({
                             </small>
 
                             {state.track && (
-                                <small className="muse-queue-status">
-                                    {state.status}
+                                <small
+                                    className={
+                                        `muse-queue-status ${state.status === 'autoplay_blocked'
+                                            ? 'is-autoplay-blocked'
+                                            : ''
+                                        }`
+                                    }
+                                    role="status"
+                                >
+                                    {state.status === 'autoplay_blocked'
+                                        ? 'Click play to continue'
+                                        : state.status}
                                 </small>
                             )}
 
@@ -614,10 +624,22 @@ export function Queue({
                                 ) : autoplayStatus === 'ready' ? (
                                     <div className="muse-autoplay-tracks">
                                         {autoplayTracks.map((track, index) => (
-                                            <article
+                                            <button
+                                                type="button"
                                                 className="muse-queue-row muse-autoplay-row"
-                                                key={`${track.ref.provider}:${track.ref.track_id}`}
-                                                style={{ animationDelay: `${Math.min(index, 6) * 35}ms` }}
+                                                key={
+                                                    `${track.ref.provider}:` +
+                                                    `${track.ref.track_id}`
+                                                }
+                                                onClick={() =>
+                                                    onPlayRelatedTrack(track)
+                                                }
+                                                aria-label={`Play ${track.title}`}
+                                                title={`Play ${track.title}`}
+                                                style={{
+                                                    animationDelay:
+                                                        `${Math.min(index, 6) * 35}ms`,
+                                                }}
                                             >
                                                 <Artwork track={track} />
                                                 <div className="muse-queue-track-info">
@@ -626,7 +648,7 @@ export function Queue({
                                                     <small>{formatDuration(track.duration_seconds)}</small>
                                                 </div>
                                                 <span className="muse-autoplay-track-label">{index === 0 ? 'Suggested next' : 'Related'}</span>
-                                            </article>
+                                            </button>
                                         ))}
                                     </div>
                                 ) : (

@@ -1,39 +1,39 @@
 :root {
     color-scheme: dark;
-    --bg: #0c0d13;
-    --side: #11121a;
-    --panel: #171821;
-    --card: #1c1e29;
-    --hover: #242633;
-    --line: #292b38;
-    --line2: #3b3d4c;
-    --text: #f3f3f8;
-    --secondary: #b4b3c5;
-    --muted: #8c8e9e;
-    --faint: #6f7182;
-    --purple: #b6a5ff;
-    --purple-dim: rgba(171, 149, 255, .12);
-    --input: #1f202b;
+    --bg: #0d0d0d;
+    --side: #121212;
+    --panel: #181818;
+    --card: #1e1e1e;
+    --hover: #272727;
+    --line: #2c2c2c;
+    --line2: #3e3e3e;
+    --text: #f3f3f3;
+    --secondary: #b5b5b5;
+    --muted: #8f8f8f;
+    --faint: #727272;
+    --purple: #afafaf;
+    --purple-dim: rgba(161, 161, 161, .12);
+    --input: #212121;
     font: 14px/1.5 Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased
 }
 
 :root[data-theme=light] {
     color-scheme: light;
-    --bg: #f8f7fb;
+    --bg: #f8f8f8;
     --side: #fff;
     --panel: #fff;
     --card: #fff;
-    --hover: #f0edfa;
-    --line: #e8e6ef;
-    --line2: #d1cfdf;
-    --text: #27243a;
-    --secondary: #646176;
-    --muted: #838092;
-    --faint: #9b97aa;
-    --purple: #745add;
-    --purple-dim: rgba(116, 90, 221, .09);
-    --input: #faf9fe
+    --hover: #efefef;
+    --line: #e7e7e7;
+    --line2: #d1d1d1;
+    --text: #262626;
+    --secondary: #636363;
+    --muted: #828282;
+    --faint: #999999;
+    --purple: #696969;
+    --purple-dim: rgba(105, 105, 105, .09);
+    --input: #fafafa
 }
 
 * {
@@ -81,7 +81,7 @@ svg {
 }
 
 ::selection {
-    background: #8067c87c
+    background: #7373737c
 }
 
 .app-shell {
@@ -145,8 +145,8 @@ svg {
     color: white;
     display: grid;
     place-items: center;
-    background: linear-gradient(135deg, #cfb9ff, #8166ed);
-    box-shadow: 0 8px 26px #8970e42b
+    background: linear-gradient(135deg, #c3c3c3, #757575);
+    box-shadow: 0 8px 26px #7e7e7e2b
 }
 
 .sidebar nav {
@@ -188,7 +188,7 @@ svg {
 .nav-item.active {
     color: var(--purple);
     background: var(--purple-dim);
-    border-color: #9275ff18;
+    border-color: #85858518;
     font-weight: 720
 }
 
@@ -203,8 +203,8 @@ svg {
     font-size: 9px;
     border-radius: 4px;
     padding: 2px 5px;
-    background: #45375b;
-    color: #dfd0ff
+    background: #3d3d3d;
+    color: #d7d7d7
 }
 
 .num-pill {
@@ -221,10 +221,10 @@ svg {
     position: relative;
     overflow: hidden;
     padding: 18px 16px;
-    border: 1px solid #4d4065;
+    border: 1px solid #454545;
     border-radius: 15px;
-    background: radial-gradient(circle at 95% 5%, #53408069, transparent 58%), linear-gradient(145deg, #29223e, #171523);
-    color: #f8f4ff
+    background: radial-gradient(circle at 95% 5%, #49494969, transparent 58%), linear-gradient(145deg, #262626, #161616);
+    color: #f6f6f6
 }
 
 .side-promo-icon {
@@ -232,9 +232,9 @@ svg {
     place-items: center;
     width: 40px;
     height: 40px;
-    background: #524174;
+    background: #484848;
     border-radius: 11px;
-    color: #e4d4ff;
+    color: #dbdbdb;
     margin-bottom: 16px
 }
 
@@ -244,7 +244,7 @@ svg {
 
 .side-promo p {
     font-size: 11px;
-    color: #b8accd;
+    color: #b1b1b1;
     line-height: 1.65;
     margin: 8px 0 18px
 }
@@ -396,9 +396,9 @@ svg {
     place-items: center;
     width: 34px;
     height: 34px;
-    border: 2px solid #d7c0ff50;
+    border: 2px solid #c9c9c950;
     border-radius: 50%;
-    background: linear-gradient(140deg, #806bd1, #b494b7);
+    background: linear-gradient(140deg, #777777, #9d9d9d);
     color: white;
     font-weight: 800;
     font-size: 12px
@@ -483,21 +483,21 @@ svg {
 }
 
 .btn.primary {
-    color: #1b1632;
-    background: #b29eff
+    color: #191919;
+    background: #a9a9a9
 }
 
 .btn.primary:hover {
-    background: #cec1ff
+    background: #c8c8c8
 }
 
 .btn.white {
     background: white;
-    color: #392d52
+    color: #323232
 }
 
 .btn.white:hover {
-    background: #f0eaff
+    background: #ededed
 }
 
 .btn.ghost {
@@ -584,12 +584,12 @@ svg {
 /* Hero */
 .hero {
     min-height: 285px;
-    border: 1px solid #c6a9ff2d;
+    border: 1px solid #b5b5b52d;
     border-radius: 19px;
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    background: radial-gradient(circle at 86% 30%, #e8bdff69, transparent 30%), linear-gradient(120deg, #47356e 0%, #6853a4 50%, #967ad7 100%);
+    background: radial-gradient(circle at 86% 30%, #cbcbcb69, transparent 30%), linear-gradient(120deg, #3d3d3d 0%, #5d5d5d 50%, #878787 100%);
     padding: 34px
 }
 
@@ -597,7 +597,7 @@ svg {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, #23153936, transparent 85%);
+    background: linear-gradient(90deg, #1b1b1b36, transparent 85%);
     z-index: -1
 }
 
@@ -610,7 +610,7 @@ svg {
 .hero-eyebrow {
     font-size: 10px;
     letter-spacing: .11em;
-    color: #e8dffe;
+    color: #e3e3e3;
     display: flex;
     align-items: center;
     gap: 7px;
@@ -628,7 +628,7 @@ svg {
 .hero-copy>p {
     font-size: 11.5px;
     line-height: 1.75;
-    color: #e3d8f7;
+    color: #dddddd;
     max-width: 320px
 }
 
@@ -685,18 +685,18 @@ svg {
     top: 93px;
     height: 111px;
     width: 111px;
-    background: linear-gradient(135deg, #f3e5ff, #bdb0ef, #8171bc);
-    color: #675190;
+    background: linear-gradient(135deg, #eaeaea, #b7b7b7, #7a7a7a);
+    color: #5a5a5a;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    box-shadow: 0 0 48px #d9bdff75, inset -12px -9px 20px #61439b40;
+    box-shadow: 0 0 48px #c8c8c875, inset -12px -9px 20px #50505040;
     transform: rotate(-12deg)
 }
 
 .star {
     position: absolute;
-    color: #f3e7ff;
+    color: #ebebeb;
     font-size: 25px
 }
 
@@ -749,19 +749,19 @@ svg {
 }
 
 .mood-card.blue {
-    background: linear-gradient(140deg, #374d73, #29375b)
+    background: linear-gradient(140deg, #4b4b4b, #373737)
 }
 
 .mood-card.pink {
-    background: linear-gradient(140deg, #a76869, #824d64)
+    background: linear-gradient(140deg, #757575, #5a5a5a)
 }
 
 .mood-card.green {
-    background: linear-gradient(140deg, #648873, #45645a)
+    background: linear-gradient(140deg, #7f7f7f, #5d5d5d)
 }
 
 .mood-card.violet {
-    background: linear-gradient(140deg, #705c93, #4c3a70)
+    background: linear-gradient(140deg, #646464, #424242)
 }
 
 .mood-icon {
@@ -890,20 +890,20 @@ svg {
     place-items: center;
     flex-shrink: 0;
     border-radius: 11px;
-    color: #eadfff;
-    background: linear-gradient(140deg, #5b478f, #aa95cf)
+    color: #e4e4e4;
+    background: linear-gradient(140deg, #505050, #9e9e9e)
 }
 
 .cover-1 {
-    background: linear-gradient(140deg, #3d7175, #79afa2)
+    background: linear-gradient(140deg, #666666, #a3a3a3)
 }
 
 .cover-2 {
-    background: linear-gradient(140deg, #8b5673, #c3909f)
+    background: linear-gradient(140deg, #636363, #9c9c9c)
 }
 
 .cover-3 {
-    background: linear-gradient(140deg, #57578d, #9996c2)
+    background: linear-gradient(140deg, #5b5b5b, #9a9a9a)
 }
 
 /* Assistant teaser */
@@ -927,7 +927,7 @@ svg {
 }
 
 .ai-avatar {
-    background: linear-gradient(140deg, #bf9fff, #7c67df);
+    background: linear-gradient(140deg, #adadad, #747474);
     border-radius: 11px;
     color: white;
     display: grid;
@@ -958,9 +958,9 @@ svg {
 
 .dev-label {
     font-size: 8px;
-    color: #d4c6fd;
-    border: 1px solid #594773;
-    background: #2b233a;
+    color: #cdcdcd;
+    border: 1px solid #4e4e4e;
+    background: #262626;
     border-radius: 5px;
     padding: 5px 6px;
     margin-left: auto;
@@ -969,9 +969,9 @@ svg {
 
 .rail-feature {
     padding: 26px 21px;
-    border: 1px solid #473b5c;
+    border: 1px solid #404040;
     border-radius: 16px;
-    background: radial-gradient(circle at 100% 0, #8773af55, transparent 65%), linear-gradient(140deg, #28223c, #1c1b29)
+    background: radial-gradient(circle at 100% 0, #7c7c7c55, transparent 65%), linear-gradient(140deg, #252525, #1c1c1c)
 }
 
 .rail-orb {
@@ -979,16 +979,16 @@ svg {
     border-radius: 50%;
     height: 80px;
     width: 80px;
-    color: #e8dbff;
-    background: radial-gradient(circle at 35% 30%, #9582d0, #45396b);
+    color: #e0e0e0;
+    background: radial-gradient(circle at 35% 30%, #8c8c8c, #3f3f3f);
     display: grid;
     place-items: center;
-    box-shadow: 0 0 0 14px #9f84e510, 0 0 0 28px #9f84e509
+    box-shadow: 0 0 0 14px #91919110, 0 0 0 28px #91919109
 }
 
 .rail-feature .eyebrow {
     font-size: 9px;
-    color: #dfceff
+    color: #d5d5d5
 }
 
 .rail-feature h2 {
@@ -1002,7 +1002,7 @@ svg {
 .rail-feature p {
     font-size: 11px;
     line-height: 1.8;
-    color: #b8afca;
+    color: #b3b3b3;
     margin: 0
 }
 
@@ -1115,7 +1115,7 @@ svg {
 
 .notice.neutral {
     align-items: center;
-    border-color: #ae93fb42;
+    border-color: #a0a0a042;
     background: var(--purple-dim);
     color: var(--secondary);
     margin: 0 0 34px;
@@ -1198,8 +1198,8 @@ svg {
     width: 110px;
     height: 110px;
     border-radius: 50%;
-    color: #ad94ec;
-    background: radial-gradient(circle at 35% 35%, #413758, #1f1b32);
+    color: #a0a0a0;
+    background: radial-gradient(circle at 35% 35%, #3c3c3c, #1e1e1e);
     display: grid;
     place-items: center;
     position: relative;
@@ -1220,7 +1220,7 @@ svg {
     top: 0;
     font-size: 25px;
     font-style: normal;
-    color: #d9c4ff
+    color: #cdcdcd
 }
 
 .discover-empty h3 {
@@ -1305,10 +1305,10 @@ svg {
     width: 72px;
     height: 72px;
     border-radius: 22px;
-    background: linear-gradient(140deg, #c2acff, #7962d7);
+    background: linear-gradient(140deg, #b7b7b7, #6f6f6f);
     color: white;
     margin: 0 auto 24px;
-    box-shadow: 0 13px 34px #916ee544
+    box-shadow: 0 13px 34px #7e7e7e44
 }
 
 .chat-welcome .eyebrow {
@@ -1407,7 +1407,7 @@ svg {
     border-radius: 9px;
     flex-shrink: 0;
     color: white;
-    background: linear-gradient(145deg, #aa91ed, #7d61c9);
+    background: linear-gradient(145deg, #9d9d9d, #6e6e6e);
     font-size: 12px;
     font-weight: 800
 }
@@ -1445,7 +1445,7 @@ svg {
 }
 
 .message.user p {
-    background: #8067cb;
+    background: #747474;
     color: #fff;
     border-radius: 14px 4px 14px 14px
 }
@@ -1512,8 +1512,8 @@ svg {
 }
 
 .chat-composer button {
-    background: #b49fff;
-    color: #1a1235;
+    background: #aaaaaa;
+    color: #161616;
     border: 0;
     display: grid;
     place-items: center;
@@ -1564,18 +1564,18 @@ svg {
     height: 80px;
     width: 80px;
     border-radius: 12px;
-    background: #4c3b71;
+    background: #434343;
     transform: rotate(-17deg)
 }
 
 .cover-stack>span:nth-child(2) {
-    background: #6f548e;
+    background: #5e5e5e;
     left: 24px;
     transform: rotate(12deg)
 }
 
 .cover-stack>span:nth-child(3) {
-    background: linear-gradient(135deg, #bfaaff, #7561ac);
+    background: linear-gradient(135deg, #b5b5b5, #6b6b6b);
     color: #fff;
     left: 18px;
     transform: rotate(-3deg);
@@ -1656,11 +1656,11 @@ svg {
 .detail-cover {
     width: 100px;
     height: 100px;
-    background: linear-gradient(135deg, #564080, #a88bc5);
+    background: linear-gradient(135deg, #494949, #959595);
     display: grid;
     place-items: center;
     border-radius: 16px;
-    color: #f2e9ff
+    color: #ededed
 }
 
 /* Settings */
@@ -1886,8 +1886,8 @@ svg {
     width: 51px;
     flex-shrink: 0;
     border-radius: 10px;
-    background: linear-gradient(135deg, #413a63, #252438);
-    color: #cfc0f2;
+    background: linear-gradient(135deg, #3e3e3e, #262626);
+    color: #c7c7c7;
     display: grid;
     place-items: center
 }
@@ -2552,7 +2552,7 @@ svg {
 }
 
 [data-theme="light"] .brand-wordmark-image {
-    background: #100b20;
+    background: #0e0e0e;
     border-radius: 5px;
     padding: 3px
 }
@@ -2564,8 +2564,8 @@ svg {
 /* Left sidebar */
 .sidebar {
     background: linear-gradient(180deg,
-            rgba(28, 22, 46, 0.58),
-            rgba(20, 16, 34, 0.48)) !important;
+            rgba(25, 25, 25, 0.58),
+            rgba(18, 18, 18, 0.48)) !important;
 
     border: 1px solid rgba(255, 255, 255, 0.10) !important;
 
@@ -2580,8 +2580,8 @@ svg {
 /* Top bar */
 .topbar {
     background: linear-gradient(180deg,
-            rgba(34, 27, 56, 0.50),
-            rgba(25, 20, 42, 0.38)) !important;
+            rgba(31, 31, 31, 0.50),
+            rgba(23, 23, 23, 0.38)) !important;
 
     border: 1px solid rgba(255, 255, 255, 0.10) !important;
 
@@ -2607,8 +2607,8 @@ svg {
 /* Promo card in sidebar */
 .side-promo {
     background: linear-gradient(180deg,
-            rgba(110, 88, 160, 0.18),
-            rgba(70, 55, 110, 0.12)) !important;
+            rgba(98, 98, 98, 0.18),
+            rgba(62, 62, 62, 0.12)) !important;
 
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
 
@@ -2619,8 +2619,8 @@ svg {
 /* Right now playing panel */
 .now-playing-sidebar {
     background: linear-gradient(180deg,
-            rgba(33, 27, 52, 0.56),
-            rgba(24, 19, 39, 0.44)) !important;
+            rgba(30, 30, 30, 0.56),
+            rgba(22, 22, 22, 0.44)) !important;
 
     border: 1px solid rgba(255, 255, 255, 0.10) !important;
 
@@ -2635,8 +2635,8 @@ svg {
 /* Floating mini player */
 footer.player-bar.muse-mini-player {
     background: linear-gradient(135deg,
-            rgba(72, 60, 94, 0.52),
-            rgba(39, 31, 58, 0.40)) !important;
+            rgba(65, 65, 65, 0.52),
+            rgba(35, 35, 35, 0.40)) !important;
 
     border: 1px solid rgba(255, 255, 255, 0.11) !important;
 
@@ -2652,8 +2652,8 @@ footer.player-bar.muse-mini-player {
 .queue-drawer,
 .muse-queue-drawer {
     background: linear-gradient(180deg,
-            rgba(31, 25, 48, 0.60),
-            rgba(22, 18, 36, 0.48)) !important;
+            rgba(28, 28, 28, 0.60),
+            rgba(20, 20, 20, 0.48)) !important;
 
     border: 1px solid rgba(255, 255, 255, 0.10) !important;
 

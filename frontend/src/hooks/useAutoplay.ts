@@ -27,7 +27,6 @@ const AUTOPLAY_STORAGE_KEY =
 
 const RELATED_TRACK_LIMIT = 10
 
-const PREFETCH_THRESHOLD = 20
 
 const RECENT_TRACK_LIMIT = 50
 
@@ -549,34 +548,16 @@ export function useAutoplay(
             return
         }
 
-        if (
-            playerState.status !== 'playing'
-        ) {
+        if (playerState.status !== 'playing') {
             return
         }
 
-        if (playerState.duration <= 0) {
-            return
-        }
-
-        const remaining =
-            playerState.duration -
-            playerState.currentTime
-
-        if (
-            remaining >= 0 &&
-            remaining <= PREFETCH_THRESHOLD
-        ) {
-
-            void loadRelatedTracks()
-        }
+        void loadRelatedTracks()
 
     }, [
         autoplayEnabled,
         playerState.track,
         playerState.status,
-        playerState.duration,
-        playerState.currentTime,
         upcomingTracks.length,
         contextKey,
         loadRelatedTracks,

@@ -1,0 +1,1159 @@
+/* =========================================
+   MUSEAI — DARK EDITORIAL MUSIC EXPERIENCE
+   Phase 1: Visual Reset
+========================================= */
+
+
+/* =========================================
+   01. DARK DESIGN TOKENS
+========================================= */
+
+:root,
+[data-theme='dark'] {
+
+    color-scheme: dark;
+
+    --editorial-bg: #080808;
+    --editorial-surface: #141414;
+    --editorial-elevated: #202020;
+    --editorial-control: #303030;
+
+    --editorial-text: #f5f5f5;
+    --editorial-muted: #a3a3a3;
+    --editorial-accent: #ffffff;
+
+    --editorial-glass:
+        rgba(30, 30, 30, 0.68);
+
+    --editorial-glass-strong:
+        rgba(22, 22, 22, 0.88);
+
+    --editorial-hover:
+        rgba(255, 255, 255, 0.08);
+
+    --editorial-border:
+        rgba(255, 255, 255, 0.08);
+
+    --editorial-border-hover:
+        rgba(255, 255, 255, 0.16);
+
+    --editorial-shadow:
+        rgba(0, 0, 0, 0.32);
+
+    --editorial-progress:
+        rgba(255, 255, 255, 0.18);
+
+    --editorial-play: #ffffff;
+    --editorial-play-text: #101010;
+
+    --editorial-success: #65dda4;
+    --editorial-warning: #f0b866;
+    --editorial-error: #f87171;
+}
+
+
+/* =========================================
+   02. LIGHT MODE
+========================================= */
+
+[data-theme='light'] {
+
+    color-scheme: light;
+
+    --editorial-bg: #f2f2f2;
+    --editorial-surface: #ffffff;
+    --editorial-elevated: #e8e8e8;
+    --editorial-control: #dddddd;
+
+    --editorial-text: #141414;
+    --editorial-muted: #666666;
+    --editorial-accent: #171717;
+
+    --editorial-glass:
+        rgba(255, 255, 255, 0.68);
+
+    --editorial-glass-strong:
+        rgba(248, 248, 248, 0.90);
+
+    --editorial-hover:
+        rgba(0, 0, 0, 0.06);
+
+    --editorial-border:
+        rgba(0, 0, 0, 0.08);
+
+    --editorial-border-hover:
+        rgba(0, 0, 0, 0.16);
+
+    --editorial-shadow:
+        rgba(0, 0, 0, 0.10);
+
+    --editorial-progress:
+        rgba(0, 0, 0, 0.15);
+
+    --editorial-play: #171717;
+    --editorial-play-text: #ffffff;
+
+    --editorial-success: #18774d;
+    --editorial-warning: #946018;
+    --editorial-error: #b42332;
+}
+
+
+/* =========================================
+   03. LEGACY TOKEN COMPATIBILITY
+
+   Keep existing components working.
+========================================= */
+
+:root,
+[data-theme='dark'],
+[data-theme='light'] {
+
+    --bg: var(--editorial-bg);
+    --surface: var(--editorial-surface);
+
+    --text: var(--editorial-text);
+    --muted: var(--editorial-muted);
+
+    --line: var(--editorial-border);
+
+    --purple: var(--editorial-accent);
+    --accent: var(--editorial-accent);
+
+    --glass-bg: var(--editorial-glass);
+
+    --glass-strong:
+        var(--editorial-glass-strong);
+
+    --glass-border:
+        var(--editorial-border);
+}
+
+
+/* =========================================
+   04. APPLICATION BACKGROUND
+========================================= */
+
+html,
+body,
+#root {
+    background: var(--editorial-bg);
+    color: var(--editorial-text);
+}
+
+body {
+    background-image: none;
+
+    transition:
+        background-color 250ms ease,
+        color 250ms ease;
+}
+
+#root {
+    min-height: 100vh;
+}
+
+
+/* =========================================
+   05. SIDEBAR & TOP BAR
+
+   Compatibility selectors.
+========================================= */
+
+:root :is(.sidebar,
+    .app-sidebar,
+    .sidebar-panel,
+    .topbar,
+    .top-bar,
+    .app-topbar) {
+    background: var(--editorial-glass-strong);
+    background-image: none;
+
+    border-color: var(--editorial-border);
+
+    color: var(--editorial-text);
+
+    box-shadow:
+        0 8px 32px var(--editorial-shadow);
+
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+}
+
+
+/* =========================================
+   06. NAVIGATION
+========================================= */
+
+:root :is(.nav-item,
+    .nav-link,
+    .sidebar-link) {
+    color: var(--editorial-muted);
+
+    transition:
+        background-color 200ms ease,
+        color 200ms ease,
+        border-color 200ms ease;
+}
+
+:root :is(.nav-item,
+    .nav-link,
+    .sidebar-link):hover {
+    color: var(--editorial-text);
+    background: var(--editorial-hover);
+}
+
+:root :is(.nav-item,
+    .nav-link,
+    .sidebar-link):is(.active, .is-active, [aria-current='page']) {
+
+    color: var(--editorial-text);
+
+    background: var(--editorial-control);
+
+    border-color: var(--editorial-border);
+
+    box-shadow: none;
+}
+
+
+/* =========================================
+   07. SEARCH BAR
+========================================= */
+
+:root :is(.search-bar,
+    .search-box,
+    .search-input,
+    .global-search) {
+    background-color: var(--editorial-elevated);
+
+    background-image: none;
+
+    border-color: var(--editorial-border);
+
+    color: var(--editorial-text);
+
+    box-shadow: none;
+}
+
+:root input::placeholder {
+    color: var(--editorial-muted);
+}
+
+
+/* =========================================
+   08. SEARCH RESULTS & CONTENT CARDS
+========================================= */
+
+:root :is(.track-card,
+    .track-row,
+    .search-result,
+    .search-result-card,
+    .result-card,
+    .result-row) {
+    background: var(--editorial-surface);
+
+    border-color: var(--editorial-border);
+
+    color: var(--editorial-text);
+
+    box-shadow: none;
+
+    transition:
+        background-color 220ms ease,
+        border-color 220ms ease,
+        transform 220ms ease;
+}
+
+:root :is(.track-card,
+    .track-row,
+    .search-result,
+    .search-result-card,
+    .result-card,
+    .result-row):hover {
+    background: var(--editorial-elevated);
+
+    border-color: var(--editorial-border-hover);
+}
+
+
+/* =========================================
+   09. NOW PLAYING SIDEBAR
+========================================= */
+
+:root :is(.now-playing,
+    .now-playing-panel,
+    .now-playing-sidebar,
+    .now-playing-card) {
+    background: var(--editorial-glass-strong);
+    background-image: none;
+
+    border-color: var(--editorial-border);
+
+    color: var(--editorial-text);
+
+    box-shadow: none;
+}
+
+:root .now-playing-status {
+    color: var(--editorial-text);
+}
+
+:root .now-playing-hint {
+    color: var(--editorial-muted);
+}
+
+:root :is(.now-playing-source,
+    .now-playing-link,
+    .now-playing-source-link) {
+    background: var(--editorial-elevated);
+
+    border-color: var(--editorial-border);
+
+    color: var(--editorial-text);
+}
+
+
+/* =========================================
+   10. FLOATING BOTTOM PLAYER
+========================================= */
+
+:root footer.player-bar.muse-mini-player,
+:root .player-bar.muse-mini-player {
+
+    background:
+        var(--editorial-glass-strong);
+
+    background-image: none;
+
+    border: 1px solid var(--editorial-border);
+
+    border-radius: 28px;
+
+    backdrop-filter: blur(32px) saturate(110%);
+    -webkit-backdrop-filter:
+        blur(32px) saturate(110%);
+
+    color: var(--editorial-text);
+
+    box-shadow:
+        0 12px 40px var(--editorial-shadow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+
+/* PLAY / PAUSE BUTTON */
+
+:root .muse-mini-player .mini-play-button {
+
+    background: var(--editorial-play);
+
+    color: var(--editorial-play-text);
+
+    border-color: transparent;
+
+    box-shadow: none;
+}
+
+:root .muse-mini-player .mini-play-button:hover:not(:disabled) {
+
+    background: var(--editorial-play);
+
+    filter: brightness(0.92);
+}
+
+
+/* PROGRESS TRACK */
+
+:root .mini-progress-track {
+    background: var(--editorial-progress);
+}
+
+:root .mini-progress-fill {
+    background: var(--editorial-accent);
+}
+
+:root .mini-progress-input::-webkit-slider-thumb {
+    background: var(--editorial-accent);
+
+    box-shadow: none;
+}
+
+:root .mini-progress-input::-moz-range-thumb {
+    background: var(--editorial-accent);
+
+    box-shadow: none;
+}
+
+
+/* ARTWORK FALLBACK */
+
+:root .mini-artwork,
+:root .muse-queue-artwork {
+
+    background: var(--editorial-elevated);
+
+    color: var(--editorial-muted);
+}
+
+
+/* =========================================
+   11. VOLUME CONTROL
+========================================= */
+
+:root .muse-volume-popup {
+
+    background: var(--editorial-glass-strong);
+
+    border-color: var(--editorial-border);
+
+    color: var(--editorial-text);
+
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+
+    box-shadow:
+        0 8px 30px var(--editorial-shadow);
+}
+
+:root .muse-volume-track {
+    background: var(--editorial-progress);
+}
+
+:root .muse-volume-line {
+    background: var(--editorial-accent);
+}
+
+:root .muse-volume-input::-webkit-slider-thumb {
+    background: var(--editorial-accent);
+}
+
+:root .muse-volume-input::-moz-range-thumb {
+    background: var(--editorial-accent);
+}
+
+
+/* =========================================
+   12. QUEUE DRAWER
+========================================= */
+
+:root .muse-queue-overlay .muse-queue-scrim {
+
+    background: rgba(0, 0, 0, 0.48);
+}
+
+:root .muse-queue-overlay .muse-queue-drawer {
+
+    background: var(--editorial-glass-strong);
+
+    background-image: none;
+
+    border-color: var(--editorial-border);
+
+    border-radius: 28px;
+
+    color: var(--editorial-text);
+
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+
+    box-shadow:
+        -12px 0 40px var(--editorial-shadow);
+}
+
+
+/* QUEUE TRACK ROW */
+
+:root .muse-queue-row {
+
+    background: var(--editorial-surface);
+
+    border-color: var(--editorial-border);
+
+    border-radius: 18px;
+
+    color: var(--editorial-text);
+}
+
+:root .muse-queue-row:hover {
+
+    background: var(--editorial-elevated);
+
+    border-color: var(--editorial-border-hover);
+}
+
+:root .muse-queue-track-info small {
+    color: var(--editorial-muted);
+}
+
+:root .muse-queue-clear {
+    color: var(--editorial-text);
+}
+
+:root .muse-queue-clear:disabled {
+    color: var(--editorial-muted);
+    opacity: 0.45;
+}
+
+:root .muse-queue-status {
+    color: var(--editorial-muted);
+}
+
+
+/* =========================================
+   13. AUTOPLAY
+========================================= */
+
+:root .muse-autoplay-section {
+    border-color: var(--editorial-border);
+}
+
+:root .muse-autoplay-card {
+
+    background: var(--editorial-surface);
+
+    background-image: none;
+
+    border-color: var(--editorial-border);
+
+    border-radius: 22px;
+
+    box-shadow: none;
+}
+
+:root .muse-autoplay-card:has(.is-enabled) {
+
+    background: var(--editorial-elevated);
+
+    border-color: var(--editorial-border-hover);
+}
+
+:root .muse-autoplay-icon {
+
+    background: var(--editorial-control);
+
+    border-color: var(--editorial-border);
+
+    color: var(--editorial-text);
+}
+
+:root .muse-autoplay-toggle {
+
+    background: var(--editorial-control);
+
+    border-color: var(--editorial-border-hover);
+
+    box-shadow: none;
+}
+
+:root .muse-autoplay-toggle.is-enabled {
+
+    background: var(--editorial-accent);
+
+    border-color: transparent;
+
+    box-shadow: none;
+}
+
+:root .muse-autoplay-toggle .muse-autoplay-thumb {
+
+    background: #ffffff;
+
+    box-shadow:
+        0 1px 5px rgba(0, 0, 0, 0.25);
+}
+
+:root .muse-autoplay-toggle.is-enabled .muse-autoplay-thumb {
+
+    background: var(--editorial-play-text);
+}
+
+:root .muse-autoplay-track-label {
+
+    background: var(--editorial-control);
+
+    color: var(--editorial-muted);
+}
+
+:root button.muse-autoplay-row {
+
+    background: var(--editorial-surface);
+
+    border-color: var(--editorial-border);
+
+    box-shadow: none;
+}
+
+:root button.muse-autoplay-row:hover {
+
+    background: var(--editorial-elevated);
+
+    border-color: var(--editorial-border-hover);
+
+    box-shadow: none;
+}
+
+:root .muse-autoplay-message {
+
+    background: var(--editorial-surface);
+}
+
+:root .muse-autoplay-message.is-error {
+
+    border-color: var(--editorial-error);
+}
+
+:root .muse-autoplay-retry {
+
+    background: var(--editorial-control);
+
+    border-color: var(--editorial-border);
+
+    color: var(--editorial-text);
+}
+
+
+/* =========================================
+   14. SKELETON LOADING
+========================================= */
+
+:root .muse-autoplay-skeleton {
+
+    background: var(--editorial-surface);
+}
+
+:root .muse-autoplay-section :is(.skeleton-artwork,
+    .skeleton-title,
+    .skeleton-artist) {
+    background: var(--editorial-control);
+}
+
+
+/* =========================================
+   15. SCROLLBAR
+========================================= */
+
+:root .muse-queue-list {
+
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        var(--editorial-control) transparent;
+}
+
+:root .muse-queue-list::-webkit-scrollbar {
+
+    width: 4px;
+}
+
+:root .muse-queue-list::-webkit-scrollbar-thumb {
+
+    background: var(--editorial-control);
+
+    border-radius: 999px;
+}
+
+
+/* =========================================
+   16. PLAYBACK STATUS COLORS
+
+   Preserve AC2 behavior.
+========================================= */
+
+:root .mini-status-dot.playing,
+:root .now-playing-dot.playing {
+
+    background: var(--editorial-success);
+
+    box-shadow: none;
+}
+
+:root .mini-status-dot.autoplay_blocked,
+:root .now-playing-dot.autoplay_blocked {
+
+    background: var(--editorial-warning);
+
+    box-shadow: none;
+}
+
+:root .mini-status-dot.error,
+:root .now-playing-dot.error {
+
+    background: var(--editorial-error);
+
+    box-shadow: none;
+}
+
+:root .is-autoplay-blocked,
+:root .mini-autoplay-hint {
+
+    color: var(--editorial-warning) !important;
+}
+
+
+/* =========================================
+   17. KEYBOARD ACCESSIBILITY
+========================================= */
+
+:root button:focus-visible,
+:root a:focus-visible,
+:root input:focus-visible {
+
+    outline: 2px solid var(--editorial-accent);
+
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   18. REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html,
+    body,
+    #root {
+        transition: none;
+    }
+}
+
+/* =========================================
+   MONOCHROME BRAND ASSETS
+========================================= */
+
+.sidebar :is(.brand-logo,
+    .brand-mark,
+    .brand-image,
+    .logo-image,
+    .logo) img,
+
+.sidebar img:is(.brand-logo,
+    .brand-image,
+    .logo) {
+    filter: grayscale(100%);
+}
+
+/* =========================================
+   NEUTRAL LIQUID GLASS
+========================================= */
+
+:root,
+[data-theme='dark'] {
+    --editorial-glass:
+        rgba(32, 32, 32, 0.48);
+
+    --editorial-glass-strong:
+        rgba(24, 24, 24, 0.68);
+}
+
+:root footer.player-bar.muse-mini-player,
+:root .player-bar.muse-mini-player {
+    background: var(--editorial-glass-strong);
+
+    background-image: none;
+
+    border-color: var(--editorial-border);
+
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Phase 1 finish — shared neutral tokens and actual brand selectors. */
+:root {
+    --secondary: #c2c2c2;
+    --faint: #929292;
+    --side: #141414;
+    --panel: #171717;
+    --card: #202020;
+    --input: #242424;
+    --hover: rgba(255, 255, 255, .09);
+    --line2: rgba(255, 255, 255, .18);
+    --purple-dim: rgba(255, 255, 255, .10);
+    --glass-fill: rgba(25, 25, 25, .72);
+    --glass-tile: rgba(255, 255, 255, .055);
+    --glass-input: rgba(255, 255, 255, .075);
+    --glass-border-soft: rgba(255, 255, 255, .10);
+    --glass-blur: blur(30px) saturate(115%);
+}
+
+:root[data-theme='light'] {
+    --bg: var(--editorial-bg);
+    --text: var(--editorial-text);
+    --muted: var(--editorial-muted);
+    --line: var(--editorial-border);
+    --purple: var(--editorial-accent);
+    --accent: var(--editorial-accent);
+    --secondary: #444444;
+    --faint: #656565;
+    --side: #ffffff;
+    --panel: #f7f7f7;
+    --card: #ffffff;
+    --input: #ededed;
+    --hover: rgba(0, 0, 0, .06);
+    --line2: rgba(0, 0, 0, .17);
+    --purple-dim: rgba(0, 0, 0, .08);
+    --glass-fill: rgba(255, 255, 255, .78);
+    --glass-strong: var(--editorial-glass-strong);
+    --glass-tile: rgba(0, 0, 0, .035);
+    --glass-input: rgba(0, 0, 0, .045);
+    --glass-border: var(--editorial-border);
+    --glass-border-soft: rgba(0, 0, 0, .10);
+}
+
+:root[data-theme='light'] body {
+    background: var(--editorial-bg);
+}
+
+.brand-icon-image,
+.brand-wordmark-image {
+    filter: grayscale(100%);
+}
+
+.brand-icon-image {
+    box-shadow: none;
+}
+
+:root[data-theme='light'] .brand-wordmark-image {
+    background: #171717;
+}
+
+/* Only decorative imagery is neutralized. Track artwork is untouched. */
+:root .hero {
+    background: radial-gradient(ellipse at 88% 25%, #414141, transparent 65%), #191919;
+    border-color: rgba(255, 255, 255, .10);
+    box-shadow: none;
+}
+
+:root .hero::after {
+    background: linear-gradient(90deg, #10101050, transparent 85%);
+}
+
+:root .hero-circle {
+    background: linear-gradient(135deg, #e0e0e0, #777777);
+    color: #232323;
+    box-shadow: 0 0 36px #ffffff16, inset 0 1px 1px #ffffff50;
+}
+
+:root .hero-eyebrow,
+:root .hero-copy>p {
+    color: #dedede;
+}
+
+:root .hero .btn.white {
+    background: #f5f5f5;
+    color: #141414;
+}
+
+:root .hero .btn.ghost {
+    color: #ffffff;
+}
+
+:root .mood-card.blue {
+    background: linear-gradient(140deg, #343434, #1c1c1c);
+}
+
+:root .mood-card.pink {
+    background: linear-gradient(140deg, #404040, #252525);
+}
+
+:root .mood-card.green {
+    background: linear-gradient(140deg, #303030, #191919);
+}
+
+:root .mood-card.violet {
+    background: linear-gradient(140deg, #494949, #292929);
+}
+
+:root .cover,
+:root .cover-1,
+:root .cover-2,
+:root .cover-3,
+:root .detail-cover {
+    background: linear-gradient(140deg, #353535, #666666);
+    color: #fff;
+}
+
+:root .ai-avatar,
+:root .welcome-symbol,
+:root .avatar,
+:root .message-avatar {
+    background: linear-gradient(140deg, #555555, #303030);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+:root .rail-orb {
+    background: radial-gradient(circle at 35% 30%, #777777, #303030);
+    color: #fff;
+    box-shadow: 0 0 0 14px #88888810, 0 0 0 28px #88888809;
+}
+
+:root .side-promo,
+:root .rail-feature {
+    color: var(--editorial-text);
+}
+
+:root .side-promo p,
+:root .rail-feature p {
+    color: var(--editorial-muted);
+}
+
+:root .rail-feature h2 {
+    color: var(--editorial-text);
+}
+
+:root .side-promo-icon,
+:root .ai-pill,
+:root .dev-label {
+    background: var(--editorial-control);
+    color: var(--editorial-text);
+    border-color: var(--editorial-border);
+}
+
+:root .side-promo button {
+    color: var(--editorial-text);
+    background: var(--editorial-hover);
+    border-color: var(--editorial-border-hover);
+}
+
+:root .btn.primary,
+:root .search-filters__apply,
+:root .track-play-button,
+:root .chat-composer button {
+    background: var(--editorial-play);
+    color: var(--editorial-play-text);
+    box-shadow: none;
+}
+
+:root .btn.primary:hover,
+:root .search-filters__apply:hover:not(:disabled) {
+    background: var(--editorial-play);
+    filter: brightness(.9);
+}
+
+:root .message.user p {
+    background: var(--editorial-control);
+    color: var(--editorial-text);
+}
+
+:root .muse-mini-player .mini-progress-container:hover .mini-progress-fill {
+    background: var(--editorial-accent);
+}
+
+/* Keep the actual filled portion of the vertical volume slider. */
+:root .muse-mini-player .muse-volume-line,
+:root[data-theme='light'] .muse-mini-player .muse-volume-line {
+    background: linear-gradient(to top, var(--editorial-accent) var(--volume-level), var(--editorial-progress) var(--volume-level));
+}
+
+:root .muse-mini-player .muse-volume-track {
+    background: transparent;
+}
+
+:root .muse-mini-player input.muse-volume-input::-webkit-slider-thumb {
+    background: var(--editorial-play) !important;
+    border-color: var(--editorial-play-text) !important;
+}
+
+:root[data-theme='light'] .muse-mini-player input.muse-volume-input::-webkit-slider-thumb {
+    background: var(--editorial-play) !important;
+    border-color: var(--editorial-play-text) !important;
+}
+
+:root .muse-mini-player input.muse-volume-input::-moz-range-thumb,
+:root[data-theme='light'] .muse-mini-player input.muse-volume-input::-moz-range-thumb {
+    background: var(--editorial-play);
+    border-color: var(--editorial-play-text);
+}
+
+:root .search-filters__field select option {
+    background-color: var(--editorial-surface);
+    color: var(--editorial-text);
+}
+
+:root .search-filters__field select option:checked {
+    background-color: var(--editorial-control);
+    color: var(--editorial-text);
+}
+
+:root .muse-queue-track-info .muse-queue-status {
+    color: var(--editorial-muted);
+}
+
+:root .muse-queue-track-info .muse-queue-status.is-autoplay-blocked {
+    color: var(--editorial-warning) !important;
+}
+
+/* Respect the existing transparency accessibility preference. */
+@media (prefers-reduced-transparency: reduce) {
+
+    :root :is(.sidebar, .topbar, .assistant-rail, .now-playing-sidebar, .mobile-tabs, .muse-queue-drawer, footer.player-bar.muse-mini-player),
+    :root[data-theme='light'] :is(.sidebar, .topbar, .assistant-rail, .now-playing-sidebar, .mobile-tabs, .muse-queue-drawer, footer.player-bar.muse-mini-player) {
+        background: var(--editorial-surface) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+}
+
+/* =========================================
+   MUSEAI — PURE BLACK REFINEMENT
+========================================= */
+
+:root:not([data-theme='light']) {
+    --editorial-bg: #000000;
+    --editorial-surface: #0d0d0d;
+    --editorial-elevated: #161616;
+    --editorial-control: #242424;
+
+    --editorial-text: #ffffff;
+    --editorial-muted: #a1a1a1;
+
+    --editorial-glass: rgba(16, 16, 16, 0.72);
+    --editorial-glass-strong: rgba(18, 18, 18, 0.92);
+
+    --editorial-border: rgba(255, 255, 255, 0.06);
+    --editorial-border-hover: rgba(255, 255, 255, 0.12);
+
+    --editorial-hover: rgba(255, 255, 255, 0.06);
+
+    --bg: #000000;
+    --side: #0a0a0a;
+    --panel: #101010;
+    --card: #141414;
+    --input: #181818;
+
+    --text: #ffffff;
+    --muted: #a1a1a1;
+    --secondary: #bdbdbd;
+    --faint: #888888;
+
+    --glass-fill: rgba(14, 14, 14, 0.85);
+    --glass-strong: rgba(18, 18, 18, 0.94);
+
+    --glass-shadow: none;
+    --glass-border: rgba(255, 255, 255, 0.06);
+    --glass-border-soft: rgba(255, 255, 255, 0.06);
+}
+
+
+/* APP BACKGROUND */
+
+:root:not([data-theme='light']) body,
+:root:not([data-theme='light']) #root,
+:root:not([data-theme='light']) .app-shell {
+    background: #000000 !important;
+}
+
+
+/* REMOVE OLD GRADIENT OVERLAYS */
+
+:root:not([data-theme='light']) :is(.sidebar,
+    .topbar,
+    .assistant-rail,
+    .player-bar,
+    .mobile-tabs)::before {
+    background: none !important;
+}
+
+
+/* SIDEBAR */
+
+:root:not([data-theme='light']) .sidebar {
+    background: #0a0a0a !important;
+    border: 1px solid #ffffff08 !important;
+    box-shadow: none !important;
+}
+
+:root:not([data-theme='light']) .nav-item.active {
+    background: #202020 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: #ffffff;
+}
+
+
+/* TOP BAR */
+
+:root:not([data-theme='light']) .topbar {
+    background: rgba(10, 10, 10, 0.90) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+:root:not([data-theme='light']) .top-search {
+    background: #191919 !important;
+    border-color: transparent !important;
+}
+
+
+/* RIGHT SIDEBAR */
+
+:root:not([data-theme='light']) :is(.assistant-rail,
+    .now-playing-sidebar) {
+    background: #0c0c0c !important;
+    border: 1px solid #ffffff08 !important;
+    box-shadow: none !important;
+}
+
+
+/* REMOVE SILVER GRADIENT CARDS */
+
+:root:not([data-theme='light']) :is(.side-promo,
+    .rail-feature) {
+    background: #141414 !important;
+    border: 1px solid #ffffff08 !important;
+    box-shadow: none !important;
+}
+
+
+/* AI ICONS */
+
+:root:not([data-theme='light']) :is(.rail-orb,
+    .ai-avatar,
+    .side-promo-icon,
+    .welcome-symbol) {
+    background: #242424 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+
+/* BOTTOM PLAYER — SMOKED GLASS */
+
+:root:not([data-theme='light']) footer.player-bar.muse-mini-player {
+
+    background: rgba(22, 22, 22, 0.94) !important;
+
+    border: 1px solid #ffffff10 !important;
+
+    backdrop-filter: blur(28px) saturate(0%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(0%) !important;
+
+    box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.40) !important;
+}
+
+
+/* QUEUE */
+
+:root:not([data-theme='light']) .muse-queue-drawer {
+    background: rgba(13, 13, 13, 0.96) !important;
+
+    border-color: #ffffff0d !important;
+
+    backdrop-filter: blur(28px) saturate(0%) !important;
+}
+
+:root:not([data-theme='light']) .muse-queue-row {
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+:root:not([data-theme='light']) .muse-queue-row:hover {
+    background: #1b1b1b !important;
+}

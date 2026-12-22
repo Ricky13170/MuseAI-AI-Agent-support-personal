@@ -1,3 +1,4 @@
+import type { LyricsResponse } from '../types/lyrics'
 import type { SearchFilters, FilteredSearchResult } from '../types/search'
 
 export type HealthResponse = {
@@ -176,4 +177,19 @@ export async function getRelatedTracks(
     )
 
     return handle<Track[]>(response)
+}
+export async function getTrackLyrics(
+    trackId: string,
+    signal?: AbortSignal
+): Promise<LyricsResponse> {
+
+    const response = await fetch(
+
+        `/api/music/tracks/${encodeURIComponent(trackId)}/lyrics`,
+
+        { signal }
+
+    )
+
+    return handle<LyricsResponse>(response)
 }

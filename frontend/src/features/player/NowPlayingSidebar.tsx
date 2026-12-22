@@ -46,6 +46,7 @@ const statusLabels: Record<PlayerStatus, string> = {
     paused: 'Paused',
     buffering: 'Buffering...',
     ended: 'Playback ended',
+    autoplay_blocked: 'Click play to continue',
     error: 'Playback failed',
 }
 
@@ -112,7 +113,10 @@ export function NowPlayingSidebar({
             </div>
 
             <div
-                className="now-playing-status"
+                className={`now-playing-status ${status === 'autoplay_blocked'
+                    ? 'is-autoplay-blocked'
+                    : ''
+                    }`}
                 role="status"
                 aria-live="polite"
             >
@@ -123,6 +127,13 @@ export function NowPlayingSidebar({
             {status === 'ready' && (
                 <p className="now-playing-hint">
                     Press Play to start listening.
+                </p>
+            )}
+
+            {status === 'autoplay_blocked' && (
+                <p className="now-playing-hint is-autoplay-blocked">
+                    Your browser blocked automatic playback.
+                    Click Play to continue listening.
                 </p>
             )}
 

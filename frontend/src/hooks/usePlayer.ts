@@ -119,6 +119,20 @@ export function usePlayer() {
             ) {
                 return previous
             }
+            // US006 AC2 - Preserve autoplay blocked state
+            // until actual playback is confirmed.
+
+            if (
+                previous.status === 'autoplay_blocked' &&
+                (
+                    status === 'ready' ||
+                    status === 'paused' ||
+                    status === 'buffering' ||
+                    status === 'ended'
+                )
+            ) {
+                return previous
+            }
 
             return {
                 ...previous,
